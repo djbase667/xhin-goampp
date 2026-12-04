@@ -81,7 +81,7 @@ func Init(baseDir string) error {
 
 	process.KillZombieChildren(baseDir)
 
-	App.AppendLog(fmt.Sprintf("GoAMPP %s started at %s", Version, time.Now().Format("15:04:05")))
+	App.AppendLog(fmt.Sprintf("Xhin GoAmpp %s started at %s", Version, time.Now().Format("15:04:05")))
 	App.AppendLog(fmt.Sprintf("Base dir: %s", baseDir))
 	App.AppendLog(fmt.Sprintf("Loaded %d services, %d vhosts from config.json",
 		len(cfg.Services), len(cfg.Vhosts)))

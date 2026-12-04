@@ -1,6 +1,6 @@
 //go:build windows
 
-// GoAMPP is a native Windows control panel for a local web stack.
+// Xhin GoAmpp is a native Windows control panel for a local web stack.
 package main
 
 import (
@@ -55,7 +55,7 @@ func hideRun() bool {
 // uses a plain Win32 message box.
 func die(msg string) {
 	text, _ := windows.UTF16PtrFromString(msg)
-	title, _ := windows.UTF16PtrFromString("GoAMPP — fatal error")
+	title, _ := windows.UTF16PtrFromString("Xhin GoAmpp — fatal error")
 	_, _ = windows.MessageBox(0, text, title, windows.MB_ICONERROR|windows.MB_OK)
 	os.Exit(1)
 }

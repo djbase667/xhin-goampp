@@ -33,7 +33,7 @@ func ComposerPostInstall(installDir string, log func(string)) error {
 		"setlocal\r\n" +
 		"set \"GOAMPP_PHP=%~dp0..\\php\\php.exe\"\r\n" +
 		"if not exist \"%GOAMPP_PHP%\" (\r\n" +
-		"  echo GoAMPP PHP was not found at \"%GOAMPP_PHP%\". 1>&2\r\n" +
+		"  echo Xhin GoAmpp PHP was not found at \"%GOAMPP_PHP%\". 1>&2\r\n" +
 		"  exit /b 1\r\n" +
 		")\r\n" +
 		"\"%GOAMPP_PHP%\" \"%~dp0composer.phar\" %*\r\n"
@@ -112,7 +112,7 @@ func MigrateLegacyComposer(baseDir string, log func(string)) error {
 				log("composer: PATH update skipped: " + err.Error())
 			}
 		} else if n > 0 && log != nil {
-			log(fmt.Sprintf("composer: added %d GoAMPP bin dir(s) to user PATH", n))
+			log(fmt.Sprintf("composer: added %d Xhin GoAmpp bin dir(s) to user PATH", n))
 		}
 	}
 	return nil

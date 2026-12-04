@@ -137,9 +137,9 @@ func linuxShowPage(key string) {
 
 func buildLinuxSidebar() fyne.CanvasObject {
 	brand := container.NewHBox(
-		linuxImage(linuxLogoResource(), 24, "GoAMPP"),
+		linuxImage(linuxLogoResource(), 24, "Xhin GoAmpp"),
 		linuxHSpace(7),
-		container.NewCenter(linuxBoldText("GoAMPP", 14)),
+		container.NewCenter(linuxBoldText("Xhin GoAmpp", 14)),
 	)
 	nav := container.NewVBox()
 	for _, page := range linuxShell.pages {
@@ -408,7 +408,7 @@ func linuxInfoPage(title, body string, icon fyne.Resource) fyne.CanvasObject {
 }
 
 func linuxVersionLabel() string {
-	return fmt.Sprintf("GoAMPP for Linux · %s", "native")
+	return fmt.Sprintf("Xhin GoAmpp for Linux · %s", "native")
 }
 
 

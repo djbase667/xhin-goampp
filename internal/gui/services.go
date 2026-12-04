@@ -361,7 +361,7 @@ func serviceMenu(c *svcCard) *fyne.Menu {
 		items = append(items, ver)
 	}
 	if core.StartupServiceEligible(ms) {
-		auto := fyne.NewMenuItem("Start with GoAMPP", func() {
+		auto := fyne.NewMenuItem("Start with Xhin GoAmpp", func() {
 			if err := core.SetServiceAutoStart(name, !core.AutoStartContains(name)); err != nil {
 				core.App.AppendLog("startup services: " + err.Error())
 			}

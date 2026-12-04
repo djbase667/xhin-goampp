@@ -109,7 +109,7 @@ func TestWaitForProjectEndpointRequiresManagedProcess(t *testing.T) {
 	defer listener.Close()
 
 	if err := waitForProjectEndpoint(root, "starter", "http://"+listener.Addr().String(), time.Second); err == nil {
-		t.Fatal("an unrelated listening port must not count as a running GoAMPP project")
+		t.Fatal("an unrelated listening port must not count as a running Xhin GoAmpp project")
 	}
 
 	resolved, err := filepath.EvalSymlinks(projectDir)

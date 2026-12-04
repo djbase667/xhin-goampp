@@ -340,7 +340,7 @@ func downloadImage(client *http.Client, url string) (image.Image, error) {
 		return nil, err
 	}
 
-	req.Header.Set("User-Agent", "GoAMPP-makelogos/0.1 (+https://github.com/goampp)")
+	req.Header.Set("User-Agent", "XhinGoAmpp-makelogos/0.1 (+https://github.com/djbase667/xhin-goampp)")
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err

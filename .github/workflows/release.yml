@@ -147,37 +147,37 @@ jobs:
         run: |
           $num = if ($env:VERSION -eq 'dev') { '0.0.0' } else { $env:VERSION.TrimStart('v') }
           go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --manifest gui `
-            --icon assets/logo.png --product-name GoAMPP --file-description "GoAMPP local web stack" `
-            --original-filename goampp.exe --product-version $num --file-version $num
+            --icon assets/logo.png --product-name "Xhin GoAmpp" --file-description "Xhin GoAmpp local web stack" `
+            --original-filename xhingoampp.exe --product-version $num --file-version $num
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          go build -ldflags="-H windowsgui -s -w -X goampp/internal/core.Version=$env:VERSION" -trimpath -o goampp.exe .
+          go build -ldflags="-H windowsgui -s -w -X goampp/internal/core.Version=$env:VERSION" -trimpath -o xhingoampp.exe .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      # Icons, logos and the manifest live inside goampp.exe; only the VC++
+      # Icons, logos and the manifest live inside xhingoampp.exe; only the VC++
       # runtime that PostgreSQL's post-install hook seeds sits beside it.
       - name: Package portable bundle
         shell: pwsh
         run: |
-          $stage = "dist/goampp"
+          $stage = "dist/xhingoampp"
           New-Item -ItemType Directory -Force $stage | Out-Null
-          Copy-Item goampp.exe $stage/
+          Copy-Item xhingoampp.exe $stage/
           Copy-Item runtime $stage/ -Recurse
 
           # Ship a README so the zip explains itself.
           @"
-          GoAMPP $env:VERSION - portable build
+          Xhin GoAmpp $env:VERSION - portable build
 
-          Extract anywhere and run goampp.exe. Keep runtime\ next to it:
+          Extract anywhere and run xhingoampp.exe. Keep runtime\ next to it:
           PostgreSQL installs copy the VC++ runtime from there.
 
           Binaries and runtimes (Apache, PHP, MySQL, ...) are downloaded on
           first install from within the app.
           "@ | Set-Content -Path "$stage/README.txt"
 
-          Compress-Archive -Path $stage -DestinationPath "goampp-$env:VERSION-windows-amd64.zip"
-          Get-Item "goampp-$env:VERSION-windows-amd64.zip" | Select-Object Name,Length
+          Compress-Archive -Path $stage -DestinationPath "xhingoampp-$env:VERSION-windows-amd64.zip"
+          Get-Item "xhingoampp-$env:VERSION-windows-amd64.zip" | Select-Object Name,Length
 
-      # installer/goampp.iss -> dist/goampp-setup-X.Y.Z.exe (no "v", as the
+      # installer/xhingoampp.iss -> dist/xhingoampp-setup-X.Y.Z.exe (no "v", as the
       # README documents). Inno Setup is not on every runner image, so it is
       # installed on demand.
       - name: Build installer
@@ -192,18 +192,18 @@ jobs:
             }
           }
           $ver = if ($env:VERSION -eq 'dev') { '0.0.0' } else { $env:VERSION.TrimStart('v') }
-          & $iscc /Q "/DAppVersion=$ver" installer/goampp.iss
+          & $iscc /Q "/DAppVersion=$ver" installer/xhingoampp.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Get-Item dist/goampp-setup-*.exe | Select-Object Name,Length
+          Get-Item dist/xhingoampp-setup-*.exe | Select-Object Name,Length
 
       - name: Upload build artifact
         if: env.VERSION == 'dev'
         uses: actions/upload-artifact@v7
         with:
-          name: goampp-${{ env.VERSION }}-windows-amd64
+          name: xhingoampp-${{ env.VERSION }}-windows-amd64
           path: |
-            goampp-*-windows-amd64.zip
-            dist/goampp-setup-*.exe
+            xhingoampp-*-windows-amd64.zip
+            dist/xhingoampp-setup-*.exe
           if-no-files-found: error
 
       # gh ships on the runner, so no third-party release action is needed.
@@ -215,9 +215,9 @@ jobs:
         run: |
           gh release view $env:VERSION *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $env:VERSION --title "GoAMPP $env:VERSION" --generate-notes
+            gh release create $env:VERSION --title "Xhin GoAmpp $env:VERSION" --generate-notes
           }
-          gh release upload $env:VERSION "goampp-$env:VERSION-windows-amd64.zip" (Get-Item dist/goampp-setup-*.exe).FullName --clobber
+          gh release upload $env:VERSION "xhingoampp-$env:VERSION-windows-amd64.zip" (Get-Item dist/xhingoampp-setup-*.exe).FullName --clobber
 
   release-linux:
     needs: [tag, release]
@@ -256,7 +256,7 @@ jobs:
       - name: Build Linux binary
         run: |
           mkdir -p dist/linux
-          go build -trimpath -ldflags="-s -w" -o dist/linux/goampp-linux .
+          go build -trimpath -ldflags="-s -w" -o dist/linux/xhingoampp-linux .
 
       - name: Build Linux distributions
         run: |
@@ -267,32 +267,32 @@ jobs:
         if: env.VERSION == 'dev'
         uses: actions/upload-artifact@v7
         with:
-          name: goampp-dev-linux-appimage
-          path: dist/packages/goampp-dev-linux-amd64.AppImage
+          name: xhingoampp-dev-linux-appimage
+          path: dist/packages/xhingoampp-dev-linux-amd64.AppImage
           if-no-files-found: error
 
       - name: Upload Linux Debian package preview
         if: env.VERSION == 'dev'
         uses: actions/upload-artifact@v7
         with:
-          name: goampp-dev-linux-deb
-          path: dist/packages/goampp-dev-linux-amd64.deb
+          name: xhingoampp-dev-linux-deb
+          path: dist/packages/xhingoampp-dev-linux-amd64.deb
           if-no-files-found: error
 
       - name: Upload Linux RPM package preview
         if: env.VERSION == 'dev'
         uses: actions/upload-artifact@v7
         with:
-          name: goampp-dev-linux-rpm
-          path: dist/packages/goampp-dev-linux-amd64.rpm
+          name: xhingoampp-dev-linux-rpm
+          path: dist/packages/xhingoampp-dev-linux-amd64.rpm
           if-no-files-found: error
 
       - name: Upload Linux portable archive preview
         if: env.VERSION == 'dev'
         uses: actions/upload-artifact@v7
         with:
-          name: goampp-dev-linux-tar-gz
-          path: dist/packages/goampp-dev-linux-amd64.tar.gz
+          name: xhingoampp-dev-linux-tar-gz
+          path: dist/packages/xhingoampp-dev-linux-amd64.tar.gz
           if-no-files-found: error
 
       - name: Publish Linux release assets
@@ -300,4 +300,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$VERSION" "dist/packages/goampp-$VERSION-linux-amd64.tar.gz" "dist/packages/goampp-$VERSION-linux-amd64.AppImage" "dist/packages/goampp-$VERSION-linux-amd64.deb" "dist/packages/goampp-$VERSION-linux-amd64.rpm" --clobber
+          gh release upload "$VERSION" "dist/packages/xhinxhingoampp-$VERSION-linux-amd64.tar.gz" "dist/packages/xhinxhingoampp-$VERSION-linux-amd64.AppImage" "dist/packages/xhinxhingoampp-$VERSION-linux-amd64.deb" "dist/packages/xhinxhingoampp-$VERSION-linux-amd64.rpm" --clobber

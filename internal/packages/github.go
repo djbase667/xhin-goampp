@@ -46,7 +46,7 @@ func githubAPIGet(url string, out any) error {
 	if err != nil {
 		return err
 	}
-	req.Header.Set("User-Agent", "GoAMPP")
+	req.Header.Set("User-Agent", "XhinGoAmpp")
 	req.Header.Set("Accept", "application/vnd.github+json")
 	if tok := githubToken(); tok != "" {
 		req.Header.Set("Authorization", "Bearer "+tok)
@@ -67,7 +67,7 @@ func githubWebGet(url string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "GoAMPP")
+	req.Header.Set("User-Agent", "XhinGoAmpp")
 	resp, err := ghHTTP.Do(req)
 	if err != nil {
 		return "", err

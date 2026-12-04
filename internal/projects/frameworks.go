@@ -249,7 +249,7 @@ const app = express();
 const port = 3000;
 
 app.get('/', (req, res) => {
-  res.send('Hello from GoAMPP + Express!');
+  res.send('Hello from Xhin GoAmpp + Express!');
 });
 
 app.listen(port, () => {
@@ -286,7 +286,7 @@ app = Flask(__name__)
 
 @app.route('/')
 def hello():
-    return 'Hello from GoAMPP + Flask!'
+    return 'Hello from Xhin GoAmpp + Flask!'
 
 if __name__ == '__main__':
     app.run(host='127.0.0.1', port=5000)
@@ -314,7 +314,7 @@ app = FastAPI()
 
 @app.get('/')
 def root():
-    return {'message': 'Hello from GoAMPP + FastAPI!'}
+    return {'message': 'Hello from Xhin GoAmpp + FastAPI!'}
 
 # Run with: uvicorn main:app --reload
 `,
@@ -339,7 +339,7 @@ import (
 
 func main() {
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintln(w, "Hello from GoAMPP + Go net/http!")
+		fmt.Fprintln(w, "Hello from Xhin GoAmpp + Go net/http!")
 	})
 	log.Println("listening on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
@@ -364,7 +364,7 @@ import "github.com/gin-gonic/gin"
 func main() {
 	r := gin.Default()
 	r.GET("/", func(c *gin.Context) {
-		c.JSON(200, gin.H{"message": "Hello from GoAMPP + Gin!"})
+		c.JSON(200, gin.H{"message": "Hello from Xhin GoAmpp + Gin!"})
 	})
 	r.Run(":8080") // listen on http://localhost:8080
 }
@@ -621,7 +621,7 @@ func scaffoldStatic(f *Framework, projectDir string, log func(string)) (*Scaffol
 </head>
 <body>
   <h1>It works! 🎉</h1>
-  <p>This site is served by GoAMPP from <code>` + projectDir + `</code>.</p>
+  <p>This site is served by Xhin GoAmpp from <code>` + projectDir + `</code>.</p>
   <p>Edit <code>index.html</code> to get started.</p>
 </body>
 </html>
@@ -678,7 +678,7 @@ func CreateProject(cfg *config.Config, f *Framework, name, domain string, log fu
 
 	if err := vhost.ApplyVhosts(env.BaseDir, cfg); err != nil {
 		log("apply vhosts: " + err.Error())
-		log("  → run GoAMPP as administrator for hosts-file writes to work")
+		log("  → run Xhin GoAmpp as administrator for hosts-file writes to work")
 		return fmt.Errorf("apply vhosts: %w", err)
 	}
 

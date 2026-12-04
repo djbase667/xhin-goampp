@@ -18,7 +18,7 @@ var startupUI struct {
 }
 
 func buildStartupPage() (fyne.CanvasObject, fyne.CanvasObject) {
-	startupUI.windows = widget.NewCheck("Launch GoAMPP when I sign in to Windows (starts minimised to the tray)", func(v bool) {
+	startupUI.windows = widget.NewCheck("Launch Xhin GoAmpp when I sign in to Windows (starts minimised to the tray)", func(v bool) {
 		if v == core.IsAutoStartEnabled() {
 			return
 		}
@@ -27,8 +27,8 @@ func buildStartupPage() (fyne.CanvasObject, fyne.CanvasObject) {
 	winCard := newTitledCard("Windows", "", nil, startupUI.windows)
 
 	startupUI.list = container.NewGridWrap(fyne.NewSize(300, 56))
-	svcCard := newTitledCard("Services started by GoAMPP",
-		"Ticked services start every time GoAMPP opens. Only installed services are listed.",
+	svcCard := newTitledCard("Services started by Xhin GoAmpp",
+		"Ticked services start every time Xhin GoAmpp opens. Only installed services are listed.",
 		nil, container.NewVScroll(startupUI.list))
 
 	refreshStartupPage()

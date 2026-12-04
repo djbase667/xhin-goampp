@@ -1,5 +1,5 @@
 @echo off
-REM Build goampp.exe: a 64-bit Windows GUI app with the icon, version info and
+REM Build xhingoampp.exe: a 64-bit Windows GUI app with the icon, version info and
 REM manifest compiled in.
 REM Usage: build.bat [version]   (default 0.0.0)
 REM
@@ -20,12 +20,12 @@ where gcc >nul 2>nul || (
 
 echo Embedding icon and version info...
 go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --manifest gui ^
-    --icon assets\logo.png --product-name GoAMPP --file-description "GoAMPP local web stack" ^
-    --original-filename goampp.exe --product-version %VERSION% --file-version %VERSION%
+    --icon assets\logo.png --product-name Xhin GoAmpp --file-description "Xhin GoAmpp local web stack" ^
+    --original-filename xhingoampp.exe --product-version %VERSION% --file-version %VERSION%
 if errorlevel 1 exit /b 1
 
-echo Building goampp.exe v%VERSION%...
-go build -ldflags="-H windowsgui -s -w -X goampp/internal/core.Version=v%VERSION%" -trimpath -o goampp.exe .
+echo Building xhingoampp.exe v%VERSION%...
+go build -ldflags="-H windowsgui -s -w -X goampp/internal/core.Version=v%VERSION%" -trimpath -o xhingoampp.exe .
 if errorlevel 1 (
     echo Build FAILED.
     exit /b 1
@@ -33,5 +33,5 @@ if errorlevel 1 (
 
 echo.
 echo Build OK:
-dir goampp.exe | findstr goampp.exe
+dir xhingoampp.exe | findstr xhingoampp.exe
 endlocal

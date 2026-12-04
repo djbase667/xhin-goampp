@@ -203,7 +203,7 @@ func buildLinuxConfigEditorPage(w fyne.Window) fyne.CanvasObject {
 		currentPath = filepath.Clean(path)
 		dirty = false
 		pathLabel.SetText(currentPath)
-		setStatus(fmt.Sprintf("Loaded %d bytes. Saving creates a timestamped backup under the GoAMPP user cache.", len(data)))
+		setStatus(fmt.Sprintf("Loaded %d bytes. Saving creates a timestamped backup under the Xhin GoAmpp user cache.", len(data)))
 		refreshOptions()
 		linuxAddLog("Config editor loaded " + currentPath)
 	}

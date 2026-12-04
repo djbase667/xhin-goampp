@@ -173,7 +173,7 @@ func projectRunSpecForDir(dir string) (projectRunSpec, error) {
 	if has(".goampp-framework") {
 		data, err := os.ReadFile(filepath.Join(dir, ".goampp-framework"))
 		if err != nil {
-			return projectRunSpec{}, fmt.Errorf("read GoAMPP framework metadata: %w", err)
+			return projectRunSpec{}, fmt.Errorf("read Xhin GoAmpp framework metadata: %w", err)
 		}
 		spec, err := frameworkProjectRunSpec(dir, strings.TrimSpace(string(data)))
 		if err != nil {
@@ -225,7 +225,7 @@ func projectRunSpecForDir(dir string) (projectRunSpec, error) {
 	case has("public/index.php"):
 		return projectRunSpec{Command: "php", Args: []string{"-S", "127.0.0.1:8001", "-t", "public", "router.php"}, URL: "http://127.0.0.1:8001", Port: 8001, PortMode: "php"}, nil
 	default:
-		return projectRunSpec{}, fmt.Errorf("no supported GoAMPP starter was detected in this folder")
+		return projectRunSpec{}, fmt.Errorf("no supported Xhin GoAmpp starter was detected in this folder")
 	}
 }
 
@@ -366,12 +366,12 @@ func superviseProject(resolvedPath, logPath string, cmd *exec.Cmd, managed *mana
 		groupErr := terminateProcessGroup(cmd.Process.Pid, 250*time.Millisecond)
 		if file, openErr := os.OpenFile(logPath, os.O_WRONLY|os.O_APPEND, 0o600); openErr == nil {
 			if waitErr != nil {
-				_, _ = fmt.Fprintf(file, "\n[GoAMPP] process exited: %v\n", waitErr)
+				_, _ = fmt.Fprintf(file, "\n[Xhin GoAmpp] process exited: %v\n", waitErr)
 			} else {
-				_, _ = fmt.Fprintln(file, "\n[GoAMPP] process exited")
+				_, _ = fmt.Fprintln(file, "\n[Xhin GoAmpp] process exited")
 			}
 			if groupErr != nil {
-				_, _ = fmt.Fprintf(file, "[GoAMPP] process group cleanup failed: %v\n", groupErr)
+				_, _ = fmt.Fprintf(file, "[Xhin GoAmpp] process group cleanup failed: %v\n", groupErr)
 			}
 			_ = file.Close()
 		}
@@ -512,7 +512,7 @@ func openPreviewWhenReady(projectDir, projectName, previewURL string, onDone fun
 			err = openExternal(previewURL)
 		}
 		if err != nil {
-			appendProjectLog(projectDir, projectName, "[GoAMPP] preview: "+err.Error())
+			appendProjectLog(projectDir, projectName, "[Xhin GoAmpp] preview: "+err.Error())
 		}
 		if onDone != nil {
 			onDone(err)

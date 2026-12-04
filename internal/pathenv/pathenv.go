@@ -1,6 +1,6 @@
 //go:build windows
 
-// Package pathenv adds and removes GoAMPP's bin folders on the user PATH.
+// Package pathenv adds and removes Xhin GoAmpp's bin folders on the user PATH.
 package pathenv
 
 import (

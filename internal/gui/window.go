@@ -24,7 +24,7 @@ import (
 	"goampp/internal/packages"
 )
 
-const appID = "id.imtaqin.goampp"
+const appID = "io.github.xhingoampp"
 
 type pageDef struct {
 	key, title string
@@ -90,7 +90,7 @@ func Run(startHidden bool, onReady func()) {
 		a.SetIcon(logo)
 	}
 
-	w := a.NewWindow("GoAMPP")
+	w := a.NewWindow("Xhin GoAmpp")
 	core.App.Fyne, core.App.Win = a, w
 	core.UI = core.UIHooks{
 		Do:              guiDo,
@@ -114,7 +114,7 @@ func Run(startHidden bool, onReady func()) {
 		w.Hide()
 		if !gui.shownHidden {
 			gui.shownHidden = true
-			a.SendNotification(fyne.NewNotification("GoAMPP is still running",
+			a.SendNotification(fyne.NewNotification("Xhin GoAmpp is still running",
 				"Services keep running in the background. Use the tray icon to reopen or quit."))
 		}
 	})
@@ -265,14 +265,14 @@ func showPage(key string) {
 }
 
 func buildSidebar() fyne.CanvasObject {
-	logo := fyne.CanvasObject(letterAvatar("GoAMPP", 22))
+	logo := fyne.CanvasObject(letterAvatar("Xhin GoAmpp", 22))
 	if res := logoResource(); res != nil {
 		img := canvas.NewImageFromResource(res)
 		img.FillMode = canvas.ImageFillContain
 		img.ScaleMode = canvas.ImageScaleSmooth
 		logo = container.NewGridWrap(fyne.NewSize(22, 22), img)
 	}
-	brand := container.NewHBox(logo, container.NewCenter(boldText("GoAMPP", 14)))
+	brand := container.NewHBox(logo, container.NewCenter(boldText("Xhin GoAmpp", 14)))
 
 	nav := container.NewVBox()
 	for _, p := range gui.pages {
@@ -487,7 +487,7 @@ func installTray(a fyne.App, w fyne.Window) {
 	if !ok {
 		return
 	}
-	show := fyne.NewMenuItem("Show GoAMPP", func() { w.Show(); w.RequestFocus() })
+	show := fyne.NewMenuItem("Show Xhin GoAmpp", func() { w.Show(); w.RequestFocus() })
 	start := fyne.NewMenuItem("Start stack", func() { go core.EnsureStackEssentials() })
 	stop := fyne.NewMenuItem("Stop all services", func() { go core.StopAllServices() })
 	auto := fyne.NewMenuItem("Launch with Windows", nil)
@@ -495,7 +495,7 @@ func installTray(a fyne.App, w fyne.Window) {
 	quit := fyne.NewMenuItem("Quit", quitApp)
 	quit.IsQuit = true
 
-	menu := fyne.NewMenu("GoAMPP", show, fyne.NewMenuItemSeparator(), start, stop,
+	menu := fyne.NewMenu("Xhin GoAmpp", show, fyne.NewMenuItemSeparator(), start, stop,
 		fyne.NewMenuItemSeparator(), auto, fyne.NewMenuItemSeparator(), quit)
 	auto.Action = func() {
 		core.ToggleAutoStart()

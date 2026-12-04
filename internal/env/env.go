@@ -4,7 +4,7 @@
 // every layer.
 package env
 
-// Process-wide environment shared by every layer: where GoAMPP is installed
+// Process-wide environment shared by every layer: where Xhin GoAmpp is installed
 // and where log lines go. Lower layers use these instead of reaching into the
 // application state.
 

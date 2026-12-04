@@ -102,7 +102,7 @@ func readInstalledPackage(baseDir, name, variant string) (InstalledPackage, bool
 	}
 
 	// Migration path for installs created before package metadata existed.
-	// GoAMPP historically installed exactly the package named in the catalogue,
+	// Xhin GoAmpp historically installed exactly the package named in the catalogue,
 	// so use that as a best-effort baseline until the component is reinstalled.
 	spec, ok := DownloadCatalog[name]
 	if !ok {

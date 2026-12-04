@@ -91,7 +91,7 @@ func populateEditorDropdown() {
 			add(ms.Conf.Name, config.ExpandPath(ms.Conf.ConfigFile, core.App.BaseDir))
 		}
 	}
-	add("GoAMPP config.json", filepath.Join(core.App.BaseDir, "config.json"))
+	add("Xhin GoAmpp config.json", filepath.Join(core.App.BaseDir, "config.json"))
 	add("Apache vhosts", config.ExpandPath(core.App.Cfg.Settings.ApacheVhostsInclude, core.App.BaseDir))
 	add("Windows hosts", vhost.DefaultHostsFile())
 	edUI.files.SetOptions(edUI.labels)

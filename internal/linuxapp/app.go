@@ -1,7 +1,7 @@
 //go:build linux
 
 // Package linuxapp provides the initial native Linux desktop experience.
-// Packages and daemons are managed by the host distribution; GoAMPP never
+// Packages and daemons are managed by the host distribution; Xhin GoAmpp never
 // downloads Windows executables or changes system configuration silently.
 package linuxapp
 
@@ -97,7 +97,7 @@ func Run() {
 	if logo := linuxLogoResource(); logo != nil {
 		a.SetIcon(logo)
 	}
-	w := a.NewWindow("GoAMPP for Linux")
+	w := a.NewWindow("Xhin GoAmpp for Linux")
 	w.Resize(fyne.NewSize(1120, 760))
 	w.CenterOnScreen()
 
@@ -106,11 +106,11 @@ func Run() {
 		if logo := linuxLogoResource(); logo != nil {
 			desktopApp.SetSystemTrayIcon(logo)
 		}
-		desktopApp.SetSystemTrayMenu(fyne.NewMenu("GoAMPP",
-			fyne.NewMenuItem("Show GoAMPP", func() {
+		desktopApp.SetSystemTrayMenu(fyne.NewMenu("Xhin GoAmpp",
+			fyne.NewMenuItem("Show Xhin GoAmpp", func() {
 				fyne.Do(func() { w.Show() })
 			}),
-			fyne.NewMenuItem("Quit GoAMPP", func() {
+			fyne.NewMenuItem("Quit Xhin GoAmpp", func() {
 				stopAllProjects()
 				a.Quit()
 			}),
@@ -212,7 +212,7 @@ func Run() {
 				if len(states) > 0 && states[0].Manager == "" {
 					serviceStatus.SetText(fmt.Sprintf("No supported service manager detected. %d service types can still be inspected, but service controls are unavailable.", len(states)))
 				} else {
-					serviceStatus.SetText(fmt.Sprintf("Showing %d service types and %d developer-tool entries. Installed runtimes are detected from PATH; GoAMPP never changes system packages without your action.", len(states), len(toolDefinitions)))
+					serviceStatus.SetText(fmt.Sprintf("Showing %d service types and %d developer-tool entries. Installed runtimes are detected from PATH; Xhin GoAmpp never changes system packages without your action.", len(states), len(toolDefinitions)))
 				}
 				if refreshButton != nil {
 					refreshButton.Enable()
@@ -371,7 +371,7 @@ func Run() {
 				linuxSetStatus("Project created: " + filepath.Base(created))
 				projectNameEntry.SetText("")
 				refreshProjects()
-				dialog.ShowInformation("Project created", "Your project files are ready. GoAMPP keeps framework creation output in the project's Logs file.", w)
+				dialog.ShowInformation("Project created", "Your project files are ready. Xhin GoAmpp keeps framework creation output in the project's Logs file.", w)
 			})
 		}()
 	})
@@ -400,7 +400,7 @@ func Run() {
 	createCard := linuxSurface(container.NewVBox(
 		container.NewVBox(
 			widget.NewLabelWithStyle("New project", fyne.TextAlignLeading, fyne.TextStyle{Bold: true}),
-			widget.NewLabel("Create a safe starter in your local GoAMPP workspace."),
+			widget.NewLabel("Create a safe starter in your local Xhin GoAmpp workspace."),
 		),
 		linuxVSpace(8),
 		container.New(layout.NewFormLayout(),
@@ -420,7 +420,7 @@ func Run() {
 	), 10, 10, 12, 12)
 	installCard := linuxSurface(container.NewVBox(
 		widget.NewLabelWithStyle("System packages", fyne.TextAlignLeading, fyne.TextStyle{Bold: true}),
-		widget.NewLabel("GoAMPP uses packages managed by your distribution and never silently installs system services."),
+		widget.NewLabel("Xhin GoAmpp uses packages managed by your distribution and never silently installs system services."),
 		widget.NewButtonWithIcon("Show package command", theme.ComputerIcon(), func() {
 			command := suggestedInstallCommand()
 			entry := widget.NewEntry()
@@ -485,12 +485,12 @@ func Run() {
 
 	var trayPreference fyne.CanvasObject
 	if trayAvailable {
-		closeToTray := widget.NewCheck("Keep GoAMPP running in the system tray when the window closes", func(enabled bool) {
+		closeToTray := widget.NewCheck("Keep Xhin GoAmpp running in the system tray when the window closes", func(enabled bool) {
 			a.Preferences().SetBool("close-to-tray", enabled)
 			if enabled {
-				linuxSetStatus("Closing the window will keep GoAMPP in the system tray")
+				linuxSetStatus("Closing the window will keep Xhin GoAmpp in the system tray")
 			} else {
-				linuxSetStatus("Closing the window will quit GoAMPP")
+				linuxSetStatus("Closing the window will quit Xhin GoAmpp")
 			}
 		})
 		closeToTray.SetChecked(a.Preferences().BoolWithFallback("close-to-tray", false))
@@ -553,10 +553,10 @@ func Run() {
 		), 10, 10, 12, 12),
 		linuxSectionLabel("ABOUT"),
 		linuxSurface(container.NewHBox(
-			linuxImage(linuxLogoResource(), 40, "GoAMPP"),
+			linuxImage(linuxLogoResource(), 40, "Xhin GoAmpp"),
 			linuxHSpace(12),
 			container.NewVBox(
-				linuxBoldText("GoAMPP for Linux", 13),
+				linuxBoldText("Xhin GoAmpp for Linux", 13),
 				linuxMutedText("Native desktop panel for distribution-managed services.", 11.5),
 				linuxMutedText("Early Linux mode · Windows feature parity is still in progress.", 10.5),
 			),
@@ -572,12 +572,12 @@ func Run() {
 		{key: "settings", title: "Settings", icon: theme.SettingsIcon(), body: settingsPage},
 	}
 	attachLinuxShell(a, w, pages, "services")
-	linuxAddLog("GoAMPP for Linux started")
+	linuxAddLog("Xhin GoAmpp for Linux started")
 	refreshServices()
 	w.SetCloseIntercept(func() {
 		if trayAvailable && a.Preferences().BoolWithFallback("close-to-tray", false) {
 			w.Hide()
-			linuxSetStatus("GoAMPP is running in the system tray")
+			linuxSetStatus("Xhin GoAmpp is running in the system tray")
 			linuxAddLog("Main window hidden to system tray")
 			return
 		}
@@ -1011,9 +1011,9 @@ func findExecutable(candidates []string) string {
 func projectDirectory() string {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
-		return filepath.Join(".", "GoAMPP", "www")
+		return filepath.Join(".", "XhinGoAmpp", "www")
 	}
-	return filepath.Join(home, "GoAMPP", "www")
+	return filepath.Join(home, "XhinGoAmpp", "www")
 }
 
 func desktopOpenCommand(target string, lookup func(string) (string, error)) (string, []string, error) {

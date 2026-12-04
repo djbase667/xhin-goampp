@@ -34,7 +34,7 @@ func TestGUISnapshots(t *testing.T) {
 	for i := 0; i < 6; i++ {
 		core.App.AppendLog("example log line")
 	}
-	core.App.AppendLog("GoAMPP started — 30 services, 1 vhost loaded from config.json")
+	core.App.AppendLog("Xhin GoAmpp started — 30 services, 1 vhost loaded from config.json")
 
 	for _, variant := range []string{themeDark, themeLight} {
 		a := test.NewTempApp(t)

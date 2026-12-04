@@ -6,8 +6,8 @@ if [ -z "${HOME:-}" ]; then
   exit 1
 fi
 
-rm -f "$HOME/.local/bin/goampp"
-rm -f "$HOME/.local/share/applications/goampp.desktop"
-rm -f "$HOME/.local/share/icons/hicolor/512x512/apps/goampp.png"
-printf 'GoAMPP application files removed from your home directory.\n'
-printf 'Project files in ~/GoAMPP/www were not changed.\n'
+rm -f "$HOME/.local/bin/xhingoampp"
+rm -f "$HOME/.local/share/applications/xhingoampp.desktop"
+rm -f "$HOME/.local/share/icons/hicolor/512x512/apps/xhingoampp.png"
+printf 'Xhin GoAmpp application files removed from your home directory.\n'
+printf 'Project files in ~/XhinGoAmpp/www were not changed.\n'

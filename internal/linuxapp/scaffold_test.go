@@ -253,7 +253,7 @@ func TestNetworkStarterTemplatesHonorAssignedPort(t *testing.T) {
 				t.Fatalf("template %q is missing", test.template)
 			}
 			if !strings.Contains(template.Files[test.file], test.needle) {
-				t.Fatalf("%s must read GOAMPP_PORT so GoAMPP can avoid port conflicts", test.file)
+				t.Fatalf("%s must read GOAMPP_PORT so Xhin GoAmpp can avoid port conflicts", test.file)
 			}
 		})
 	}

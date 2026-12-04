@@ -1,25 +1,25 @@
-name: goampp
+name: xhingoampp
 arch: amd64
 platform: linux
 version: "@VERSION@"
 section: devel
 priority: optional
-maintainer: GoAMPP contributors
+maintainer: Xhin GoAmpp contributors
 description: Native desktop panel for local web services and development projects
 vendor: Flessan
-homepage: https://github.com/flessan/goampp-linux
+homepage: https://github.com/djbase667/xhin-goampp
 license: MIT
 contents:
-  - src: dist/linux/goampp-linux
-    dst: /usr/bin/goampp
+  - src: dist/linux/xhingoampp-linux
+    dst: /usr/bin/xhingoampp
     file_info:
       mode: 0755
-  - src: packaging/linux/goampp.desktop
-    dst: /usr/share/applications/goampp.desktop
+  - src: packaging/linux/xhingoampp.desktop
+    dst: /usr/share/applications/xhingoampp.desktop
     file_info:
       mode: 0644
-  - src: dist/linux/goampp-icon-512.png
-    dst: /usr/share/icons/hicolor/512x512/apps/goampp.png
+  - src: dist/linux/xhingoampp-icon-512.png
+    dst: /usr/share/icons/hicolor/512x512/apps/xhingoampp.png
     file_info:
       mode: 0644
 depends:

@@ -12,7 +12,7 @@ import (
 	"fyne.io/fyne/v2/theme"
 )
 
-// Extra colour names used by GoAMPP's own widgets (cards, sidebar, pills).
+// Extra colour names used by Xhin GoAmpp's own widgets (cards, sidebar, pills).
 const (
 	colorCard       fyne.ThemeColorName = "goampp.card"
 	colorCardBorder fyne.ThemeColorName = "goampp.cardBorder"

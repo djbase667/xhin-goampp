@@ -34,7 +34,7 @@ func resolveJuliaLatest(log func(string)) (urlOut, fileName, stripTop, version s
 	if err != nil {
 		return "", "", "", "", err
 	}
-	req.Header.Set("User-Agent", "GoAMPP")
+	req.Header.Set("User-Agent", "XhinGoAmpp")
 	resp, err := packages.LatestHTTPClient.Do(req)
 	if err != nil {
 		return "", "", "", "", err

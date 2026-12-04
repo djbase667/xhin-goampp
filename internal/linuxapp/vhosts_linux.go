@@ -147,7 +147,7 @@ func buildLinuxVHostsPage(w fyne.Window, projectDir string) fyne.CanvasObject {
 	port.SetText("80")
 	server := widget.NewSelect([]string{"Apache", "Nginx", "Apache + Nginx"}, nil)
 	server.SetSelected("Apache")
-	status := widget.NewLabel("Virtual hosts are stored in your user config. GoAMPP will not edit /etc/hosts or system server config without your explicit action.")
+	status := widget.NewLabel("Virtual hosts are stored in your user config. Xhin GoAmpp will not edit /etc/hosts or system server config without your explicit action.")
 	status.Wrapping = fyne.TextWrapWord
 	enabled := true
 
@@ -255,9 +255,9 @@ func buildLinuxVHostsPage(w fyne.Window, projectDir string) fyne.CanvasObject {
 		enabled = hosts[selected].Enabled
 		list.Refresh()
 		if enabled {
-			status.SetText("Host enabled in GoAMPP's local registry. The web-server snippet still needs to be applied to your system configuration.")
+			status.SetText("Host enabled in Xhin GoAmpp's local registry. The web-server snippet still needs to be applied to your system configuration.")
 		} else {
-			status.SetText("Host disabled in GoAMPP's local registry. Existing server config files are not changed automatically.")
+			status.SetText("Host disabled in Xhin GoAmpp's local registry. Existing server config files are not changed automatically.")
 		}
 	})
 	remove := widget.NewButtonWithIcon("Delete", theme.DeleteIcon(), func() {
@@ -266,7 +266,7 @@ func buildLinuxVHostsPage(w fyne.Window, projectDir string) fyne.CanvasObject {
 			return
 		}
 		name := hosts[deleteIndex].Domain
-		dialog.ShowConfirm("Delete virtual host", "Remove "+name+" from GoAMPP? Project files and system configuration are kept.", func(ok bool) {
+		dialog.ShowConfirm("Delete virtual host", "Remove "+name+" from Xhin GoAmpp? Project files and system configuration are kept.", func(ok bool) {
 			if !ok {
 				return
 			}

@@ -265,7 +265,7 @@ func HttpDownload(url, dest string, log func(string), onProgress func(done, tota
 		return err
 	}
 
-	req.Header.Set("User-Agent", "GoAMPP/0.3 (+https://github.com/goampp)")
+	req.Header.Set("User-Agent", "XhinGoAmpp/0.3 (+https://github.com/djbase667/xhin-goampp)")
 
 	client := &http.Client{
 

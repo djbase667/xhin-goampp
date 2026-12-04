@@ -23,7 +23,7 @@ func TestValidLinuxHostDomain(t *testing.T) {
 }
 
 func TestValidLinuxDocumentRootPath(t *testing.T) {
-	for _, path := range []string{"/home/user/GoAMPP/www/demo/public", "/srv/www/café", "/var/www/app-v2"} {
+	for _, path := range []string{"/home/user/Xhin GoAmpp/www/demo/public", "/srv/www/café", "/var/www/app-v2"} {
 		if !validLinuxDocumentRootPath(path) {
 			t.Errorf("expected document root %q to be valid", path)
 		}
@@ -36,16 +36,16 @@ func TestValidLinuxDocumentRootPath(t *testing.T) {
 }
 
 func TestLinuxHostConfigGeneratesApacheAndNginx(t *testing.T) {
-	host := linuxVHost{Domain: "demo.test", DocumentRoot: "/home/test/GoAMPP/www/demo/public", Port: 8088, Server: "both", Enabled: true}
+	host := linuxVHost{Domain: "demo.test", DocumentRoot: "/home/test/Xhin GoAmpp/www/demo/public", Port: 8088, Server: "both", Enabled: true}
 	config := linuxHostConfig(host)
 	for _, expected := range []string{
 		"VirtualHost *:8088",
 		"ServerName demo.test",
-		"DocumentRoot \"/home/test/GoAMPP/www/demo/public\"",
+		"DocumentRoot \"/home/test/Xhin GoAmpp/www/demo/public\"",
 		"server {",
 		"listen 8088;",
 		"server_name demo.test;",
-		"root '/home/test/GoAMPP/www/demo/public';",
+		"root '/home/test/Xhin GoAmpp/www/demo/public';",
 	} {
 		if !strings.Contains(config, expected) {
 			t.Errorf("server config is missing %q:\n%s", expected, config)

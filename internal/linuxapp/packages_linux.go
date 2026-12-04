@@ -132,7 +132,7 @@ func showLinuxPackageCommand(w fyne.Window, name string, isTool bool) {
 	runButton := widget.NewButtonWithIcon("Run in terminal", theme.ComputerIcon(), func() {
 		dialog.ShowConfirm(
 			"Run package installation?",
-			"This opens a terminal and runs the package-manager command shown above. It may change system packages and ask for your administrator password. GoAMPP will not hide the command output.",
+			"This opens a terminal and runs the package-manager command shown above. It may change system packages and ask for your administrator password. Xhin GoAmpp will not hide the command output.",
 			func(ok bool) {
 				if !ok {
 					return

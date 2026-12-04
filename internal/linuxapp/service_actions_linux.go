@@ -125,7 +125,7 @@ func showLinuxServiceLogGuidance(w fyne.Window, state serviceState) {
 		w.Clipboard().SetContent(journalCommand)
 		linuxSetStatus("Journal command copied for " + state.Unit)
 	})
-	note := widget.NewLabel("This system uses " + fallbackLinuxValue(state.Manager, "an unrecognized service manager") + ". GoAMPP cannot reliably infer its log backend. The command above is useful only if journald collects this service's output; otherwise inspect the distribution's service log files.")
+	note := widget.NewLabel("This system uses " + fallbackLinuxValue(state.Manager, "an unrecognized service manager") + ". Xhin GoAmpp cannot reliably infer its log backend. The command above is useful only if journald collects this service's output; otherwise inspect the distribution's service log files.")
 	note.Wrapping = fyne.TextWrapWord
 	d := dialog.NewCustom("Service logs · "+state.Unit, "Close", container.NewVBox(note, linuxVSpace(8), commandLabel, copy), w)
 	d.Resize(fyne.NewSize(620, 220))

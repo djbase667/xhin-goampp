@@ -17,7 +17,7 @@ func FetchReleaseText(rawURL string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "GoAMPP")
+	req.Header.Set("User-Agent", "XhinGoAmpp")
 	resp, err := LatestHTTPClient.Do(req)
 	if err != nil {
 		return "", err

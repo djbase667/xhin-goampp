@@ -218,7 +218,7 @@ func buildLinuxStartupPage(w fyne.Window) fyne.CanvasObject {
 				if len(states) == 0 {
 					rows.Add(container.NewCenter(widget.NewLabel("No supported service units were detected. Install a service through your distribution package manager, then refresh.")))
 				}
-				status.SetText(fmt.Sprintf("Found %d service units. GoAMPP does not silently elevate privileges; a startup change may be rejected by your service manager.", len(states)))
+				status.SetText(fmt.Sprintf("Found %d service units. Xhin GoAmpp does not silently elevate privileges; a startup change may be rejected by your service manager.", len(states)))
 				rows.Refresh()
 				refreshButton.Enable()
 			})

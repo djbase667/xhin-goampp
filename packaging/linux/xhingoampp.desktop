@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=GoAMPP
+Name=Xhin GoAmpp
 GenericName=Local Development Environment
 Comment=Manage local web services and development projects
-Exec=goampp
-Icon=goampp
+Exec=xhingoampp
+Icon=xhingoampp
 Terminal=false
 Categories=Development;WebDevelopment;IDE;
 StartupNotify=true

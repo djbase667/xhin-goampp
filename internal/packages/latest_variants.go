@@ -181,7 +181,7 @@ func resolveNodeVariants(log func(string)) (map[string]DownloadResolution, error
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "GoAMPP")
+	req.Header.Set("User-Agent", "XhinGoAmpp")
 	resp, err := LatestHTTPClient.Do(req)
 	if err != nil {
 		return nil, err
@@ -263,7 +263,7 @@ func resolvePHPVariants(log func(string)) (map[string]DownloadResolution, error)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "GoAMPP")
+	req.Header.Set("User-Agent", "XhinGoAmpp")
 	resp, err := LatestHTTPClient.Do(req)
 	if err != nil {
 		return nil, err
@@ -356,7 +356,7 @@ func resolvePHPVariants(log func(string)) (map[string]DownloadResolution, error)
 func urlExists(rawURL string) bool {
 	req, err := http.NewRequest(http.MethodHead, rawURL, nil)
 	if err == nil {
-		req.Header.Set("User-Agent", "GoAMPP")
+		req.Header.Set("User-Agent", "XhinGoAmpp")
 		if resp, err := LatestHTTPClient.Do(req); err == nil {
 			resp.Body.Close()
 			if resp.StatusCode >= 200 && resp.StatusCode < 400 {
@@ -370,7 +370,7 @@ func urlExists(rawURL string) bool {
 	if err != nil {
 		return false
 	}
-	req.Header.Set("User-Agent", "GoAMPP")
+	req.Header.Set("User-Agent", "XhinGoAmpp")
 	req.Header.Set("Range", "bytes=0-0")
 	resp, err := LatestHTTPClient.Do(req)
 	if err != nil {

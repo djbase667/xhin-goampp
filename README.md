@@ -1,4 +1,6 @@
-# GoAMPP
+# Xhin GoAmpp
+
+> **Xhin GoAmpp** is a customised fork of [GoAMPP](https://github.com/imtaqin/goampp) by imtaqin & Flessan, released under the MIT license. All credit for the original project goes to its authors.
 
 A native desktop web-stack control panel written in Go. On Windows, GoAMPP ships as **one self-contained `goampp.exe`** and downloads development tools on demand. On Linux, the initial native desktop port integrates with services and developer tools installed by your distribution, using systemd, OpenRC, or SysV init when available. Linux support is an early native mode and does not yet have full feature parity with Windows.
 

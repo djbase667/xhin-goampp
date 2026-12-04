@@ -68,8 +68,8 @@ jobs:
           sh -n packaging/linux/install.sh
           sh -n packaging/linux/uninstall.sh
           bash -n packaging/linux/package.sh
-          grep -Fq 'Type=Application' packaging/linux/goampp.desktop
-          grep -Fq 'Exec=goampp' packaging/linux/goampp.desktop
+          grep -Fq 'Type=Application' packaging/linux/xhingoampp.desktop
+          grep -Fq 'Exec=xhingoampp' packaging/linux/xhingoampp.desktop
           grep -Fq 'version: "@VERSION@"' packaging/linux/nfpm.yaml.in
 
       - name: Test per-user install and uninstall
@@ -80,29 +80,29 @@ jobs:
           trap 'rm -rf "$tmp"' EXIT
           payload="$tmp/payload"
           test_home="$tmp/home"
-          mkdir -p "$payload" "$test_home/GoAMPP/www"
-          cp packaging/linux/goampp.desktop packaging/linux/install.sh packaging/linux/uninstall.sh "$payload/"
-          printf '#!/bin/sh\nexit 0\n' > "$payload/goampp-linux"
+          mkdir -p "$payload" "$test_home/XhinGoAmpp/www"
+          cp packaging/linux/xhingoampp.desktop packaging/linux/install.sh packaging/linux/uninstall.sh "$payload/"
+          printf '#!/bin/sh\nexit 0\n' > "$payload/xhingoampp-linux"
           printf 'test icon\n' > "$payload/logo.png"
-          chmod +x "$payload/goampp-linux"
-          printf 'preserve this project\n' > "$test_home/GoAMPP/www/keep.txt"
+          chmod +x "$payload/xhingoampp-linux"
+          printf 'preserve this project\n' > "$test_home/XhinGoAmpp/www/keep.txt"
 
           HOME="$test_home" sh "$payload/install.sh"
-          test -x "$test_home/.local/bin/goampp"
-          grep -Fq "Exec=\"$test_home/.local/bin/goampp\"" "$test_home/.local/share/applications/goampp.desktop"
-          test -f "$test_home/.local/share/icons/hicolor/512x512/apps/goampp.png"
+          test -x "$test_home/.local/bin/xhingoampp"
+          grep -Fq "Exec=\"$test_home/.local/bin/xhingoampp\"" "$test_home/.local/share/applications/xhingoampp.desktop"
+          test -f "$test_home/.local/share/icons/hicolor/512x512/apps/xhingoampp.png"
 
           HOME="$test_home" sh "$payload/uninstall.sh"
-          test ! -e "$test_home/.local/bin/goampp"
-          test ! -e "$test_home/.local/share/applications/goampp.desktop"
-          test ! -e "$test_home/.local/share/icons/hicolor/512x512/apps/goampp.png"
-          grep -Fxq 'preserve this project' "$test_home/GoAMPP/www/keep.txt"
+          test ! -e "$test_home/.local/bin/xhingoampp"
+          test ! -e "$test_home/.local/share/applications/xhingoampp.desktop"
+          test ! -e "$test_home/.local/share/icons/hicolor/512x512/apps/xhingoampp.png"
+          grep -Fxq 'preserve this project' "$test_home/XhinGoAmpp/www/keep.txt"
           echo 'Per-user install/uninstall test passed.'
 
       - name: Build native Linux binary
         run: |
           mkdir -p dist/linux
-          go build -trimpath -o dist/linux/goampp-linux .
+          go build -trimpath -o dist/linux/xhingoampp-linux .
 
       - name: Install Linux packaging tools
         if: github.event_name == 'pull_request'
@@ -123,8 +123,8 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: goampp-preview-linux-appimage
-          path: dist/packages/goampp-dev-linux-amd64.AppImage
+          name: xhingoampp-preview-linux-appimage
+          path: dist/packages/xhingoampp-dev-linux-amd64.AppImage
           if-no-files-found: error
           retention-days: 7
 
@@ -132,8 +132,8 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: goampp-preview-linux-deb
-          path: dist/packages/goampp-dev-linux-amd64.deb
+          name: xhingoampp-preview-linux-deb
+          path: dist/packages/xhingoampp-dev-linux-amd64.deb
           if-no-files-found: error
           retention-days: 7
 
@@ -141,8 +141,8 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: goampp-preview-linux-rpm
-          path: dist/packages/goampp-dev-linux-amd64.rpm
+          name: xhingoampp-preview-linux-rpm
+          path: dist/packages/xhingoampp-dev-linux-amd64.rpm
           if-no-files-found: error
           retention-days: 7
 
@@ -150,7 +150,7 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: goampp-preview-linux-tar-gz
-          path: dist/packages/goampp-dev-linux-amd64.tar.gz
+          name: xhingoampp-preview-linux-tar-gz
+          path: dist/packages/xhingoampp-dev-linux-amd64.tar.gz
           if-no-files-found: error
           retention-days: 7

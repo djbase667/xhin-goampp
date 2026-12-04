@@ -32,7 +32,7 @@ func resolveDartLatest(log func(string)) (urlOut, fileName, stripTop, version st
 	if err != nil {
 		return "", "", "", "", err
 	}
-	req.Header.Set("User-Agent", "GoAMPP")
+	req.Header.Set("User-Agent", "XhinGoAmpp")
 	resp, err := packages.LatestHTTPClient.Do(req)
 	if err != nil {
 		return "", "", "", "", err

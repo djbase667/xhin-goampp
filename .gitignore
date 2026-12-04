@@ -1,7 +1,7 @@
 # Build outputs
-goampp.exe
-goampp-debug.exe
-goampp.exe~
+xhingoampp.exe
+xhingoampp-debug.exe
+xhingoampp.exe~
 *~
 *.syso
 

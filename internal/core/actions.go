@@ -383,7 +383,7 @@ func OpenTerminalForService(name string) {
 	env = append(env, "GOAMPP_BASE="+App.BaseDir)
 
 	if wt, err := exec.LookPath("wt.exe"); err == nil {
-		cmd := exec.Command(wt, "-d", App.BaseDir, "--title", "GoAMPP — "+name, "cmd.exe")
+		cmd := exec.Command(wt, "-d", App.BaseDir, "--title", "Xhin GoAmpp — "+name, "cmd.exe")
 		cmd.Env = env
 		if cmd.Start() == nil {
 			return
@@ -484,7 +484,7 @@ func SetServiceAutoStart(name string, enabled bool) error {
 
 const (
 	autoStartKeyPath = `Software\Microsoft\Windows\CurrentVersion\Run`
-	autoStartValue   = "GoAMPP"
+	autoStartValue   = "Xhin GoAmpp"
 
 	flagStartTray = "--tray"
 )
@@ -527,7 +527,7 @@ func ToggleAutoStart() {
 		return
 	}
 	if next {
-		App.AppendLog("auto-start enabled — GoAMPP will launch into the tray on login")
+		App.AppendLog("auto-start enabled — Xhin GoAmpp will launch into the tray on login")
 	} else {
 		App.AppendLog("auto-start disabled")
 	}

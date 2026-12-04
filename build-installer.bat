@@ -1,5 +1,5 @@
 @echo off
-REM Build goampp.exe, then the Inno Setup installer into dist\.
+REM Build xhingoampp.exe, then the Inno Setup installer into dist\.
 REM Usage: build-installer.bat [version]   (default 0.0.0)
 setlocal
 set VERSION=%~1
@@ -17,7 +17,7 @@ set ISCC="%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
 :haveiscc
 
 echo Building installer...
-%ISCC% /Q /DAppVersion=%VERSION% installer\goampp.iss
+%ISCC% /Q /DAppVersion=%VERSION% installer\xhingoampp.iss
 if errorlevel 1 (
     echo Installer build FAILED.
     exit /b 1
@@ -25,5 +25,5 @@ if errorlevel 1 (
 
 echo.
 echo Installer OK:
-dir dist\goampp-setup-%VERSION%.exe | findstr goampp-setup
+dir dist\xhingoampp-setup-%VERSION%.exe | findstr xhingoampp-setup
 endlocal

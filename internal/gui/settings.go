@@ -103,18 +103,17 @@ func buildSettingsPage() (fyne.CanvasObject, fyne.CanvasObject) {
 	)
 
 	// About
-	var logo fyne.CanvasObject = letterAvatar("GoAMPP", 32)
+	var logo fyne.CanvasObject = letterAvatar("Xhin GoAmpp", 32)
 	if res := logoResource(); res != nil {
 		img := canvas.NewImageFromResource(res)
 		img.FillMode = canvas.ImageFillContain
 		logo = container.NewGridWrap(fyne.NewSize(32, 32), img)
 	}
-	gh, _ := url.Parse("https://github.com/imtaqin/goampp")
-	site, _ := url.Parse("https://imtaqin.id")
-	donate, _ := url.Parse("https://saweria.co/fdciabdul")
+	gh, _ := url.Parse("https://github.com/djbase667/xhin-goampp")
+	site, _ := url.Parse("https://github.com/imtaqin/goampp")
 	about := container.NewBorder(nil, nil, container.NewCenter(logo),
-		container.NewHBox(widget.NewHyperlink("GitHub", gh), widget.NewHyperlink("imtaqin.id", site), widget.NewHyperlink("Donate", donate)),
-		container.NewVBox(boldText("GoAMPP "+core.Version, 13), mutedText("Native Windows local dev stack · by imtaqin", 11.5)))
+		container.NewHBox(widget.NewHyperlink("GitHub", gh), widget.NewHyperlink("Original GoAMPP", site)),
+		container.NewVBox(boldText("Xhin GoAmpp "+core.Version, 13), mutedText("Local dev stack · based on GoAMPP by imtaqin", 11.5)))
 
 	content := container.NewVBox(
 		sectionLabel("APPEARANCE"), newListCard(appearance),

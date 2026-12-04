@@ -9,7 +9,7 @@ import (
 
 func TestLinuxVisualAssetsAreEmbedded(t *testing.T) {
 	if linuxLogoResource() == nil {
-		t.Fatal("GoAMPP logo should be available from the embedded asset filesystem")
+		t.Fatal("Xhin GoAmpp logo should be available from the embedded asset filesystem")
 	}
 	for name, path := range linuxServiceAssets {
 		if linuxAsset(path) == nil {

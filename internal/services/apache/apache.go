@@ -70,16 +70,16 @@ func init() {
 			patched = strings.Replace(patched,
 				"AllowOverride None", "AllowOverride All", 1)
 
-			if !strings.Contains(patched, "GoAMPP PHP handler BEGIN") {
+			if !strings.Contains(patched, "Xhin GoAmpp PHP handler BEGIN") {
 				patched += fmt.Sprintf(apachePhpHandlerTemplate, phpBin, phpBin)
 			}
 
 			vhostsFS := filepath.Join(baseDir, "conf", "apache", "vhosts.conf")
 			vhostsInc := strings.ReplaceAll(vhostsFS, `\`, `/`)
-			if !strings.Contains(patched, "GoAMPP vhost include BEGIN") {
-				patched += "\r\n# >>> GoAMPP vhost include BEGIN <<<\r\n"
+			if !strings.Contains(patched, "Xhin GoAmpp vhost include BEGIN") {
+				patched += "\r\n# >>> Xhin GoAmpp vhost include BEGIN <<<\r\n"
 				patched += fmt.Sprintf("Include \"%s\"\r\n", vhostsInc)
-				patched += "# <<< GoAMPP vhost include END >>>\r\n"
+				patched += "# <<< Xhin GoAmpp vhost include END >>>\r\n"
 			}
 
 			if patched != string(data) {
@@ -113,7 +113,7 @@ var (
 
 const apachePhpHandlerTemplate = `
 
-# >>> GoAMPP PHP handler BEGIN — do not edit between these markers <<<
+# >>> Xhin GoAmpp PHP handler BEGIN — do not edit between these markers <<<
 # Classic CGI handler (see download.go for the rationale).
 #
 # Why both <Directory> AND <Location> grants:
@@ -142,7 +142,7 @@ ScriptAlias "/__goampp-php-bin__/" "%s/"
 </Location>
 AddHandler application/x-httpd-php .php
 Action application/x-httpd-php "/__goampp-php-bin__/php-cgi.exe"
-# <<< GoAMPP PHP handler END >>>
+# <<< Xhin GoAmpp PHP handler END >>>
 `
 
 // resolveApacheLatest scrapes the Apache Lounge download index for the newest
@@ -264,7 +264,7 @@ func ensureWelcomeAssets(baseDir string, log func(string)) {
 const welcomeMarker = "@goampp-welcome v6"
 
 const welcomeIndexPHP = `<?php
-// @goampp-welcome v6 — DO NOT edit this marker line; GoAMPP looks
+// @goampp-welcome v6 — DO NOT edit this marker line; Xhin GoAmpp looks
 // for it on launch to decide whether to ship a refreshed welcome
 // page. Strip the marker (or replace it) to keep your edits safe.
 
@@ -323,7 +323,7 @@ if ($document_root && is_dir($document_root)) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GoAMPP Dashboard</title>
+<title>Xhin GoAmpp Dashboard</title>
 <style>
 :root {
     /* Light professional palette — XAMPP / Laragon vibe */
@@ -484,7 +484,7 @@ footer a { color: var(--brand); }
     <span class="stack-tag"><b>Apache</b> + <b>PHP</b> + <b>MariaDB</b> + <b>PostgreSQL</b> + <b>Redis</b></span>
     <div class="right">
         <span class="pill"><?= htmlspecialchars($server_name) ?>:<?= $_SERVER['SERVER_PORT'] ?? '80' ?></span>
-        <a href="https://github.com/imtaqin/goampp" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/djbase667/xhin-goampp" target="_blank" rel="noopener">GitHub</a>
     </div>
 </header>
 
@@ -508,7 +508,7 @@ footer a { color: var(--brand); }
     </aside>
 
     <main class="main">
-        <h1 class="page-title" id="welcome">Welcome to GoAMPP</h1>
+        <h1 class="page-title" id="welcome">Welcome to Xhin GoAmpp</h1>
         <p class="page-sub">Your local development stack is up and running. Use the panels below to manage services and access tools.</p>
 
         <!-- Stack panel -->
@@ -599,7 +599,7 @@ footer a { color: var(--brand); }
             </div>
             <div class="panel-body">
                 <?php if (empty($projects)): ?>
-                    <p class="empty">No projects yet. Open the GoAMPP control panel → <strong>Projects</strong> tab → pick a framework → Create.</p>
+                    <p class="empty">No projects yet. Open the Xhin GoAmpp control panel → <strong>Projects</strong> tab → pick a framework → Create.</p>
                 <?php else: ?>
                     <div class="projects">
                         <?php foreach ($projects as $p): ?>
@@ -636,8 +636,8 @@ footer a { color: var(--brand); }
             <div class="panel-head">Documentation</div>
             <div class="panel-body">
                 <div class="docs">
-                    <a href="https://github.com/imtaqin/goampp" target="_blank" rel="noopener">
-                        <strong>GoAMPP on GitHub</strong>
+                    <a href="https://github.com/djbase667/xhin-goampp" target="_blank" rel="noopener">
+                        <strong>Xhin GoAmpp on GitHub</strong>
                         <span>Source · issues · releases</span>
                     </a>
                     <a href="https://www.php.net/docs.php" target="_blank" rel="noopener">
@@ -667,7 +667,7 @@ footer a { color: var(--brand); }
 </div>
 
 <footer>
-    <span>GoAMPP · serving from <?= htmlspecialchars($document_root) ?></span>
+    <span>Xhin GoAmpp · serving from <?= htmlspecialchars($document_root) ?></span>
     <span>Generated <?= $now ?></span>
 </footer>
 
@@ -676,7 +676,7 @@ footer a { color: var(--brand); }
 `
 
 const welcomePhpInfoPHP = `<?php
-// phpinfo() dump — linked from the GoAMPP welcome page as a quick
+// phpinfo() dump — linked from the Xhin GoAmpp welcome page as a quick
 // way to inspect the running PHP configuration. Delete this file
 // if you don't want it exposed (it reveals loaded extensions, ini
 // paths, and compile flags — low sensitivity on localhost but not
