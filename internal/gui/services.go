@@ -71,7 +71,7 @@ var svcTabs = []struct {
 
 const (
 	statusColW  = 120
-	versionColW = 78
+	versionColW = 96
 	actionColW  = 86
 )
 
@@ -197,7 +197,7 @@ func newServiceCard(ms *core.ManagedService) *svcCard {
 	if spec, ok := packages.DownloadCatalog[name]; ok && len(spec.Variants) > 0 {
 		opts := make([]string, len(spec.Variants))
 		for i, v := range spec.Variants {
-			opts[i] = v.Version
+			opts[i] = packages.VariantLabel(name, v.Version)
 		}
 		c.verSel = widget.NewSelect(opts, nil)
 		c.verSel.PlaceHolder = "Ver"
@@ -296,8 +296,8 @@ func (c *svcCard) refresh() {
 
 	if c.verSel != nil {
 		c.verSel.OnChanged = nil
-		c.verSel.SetSelected(packages.EffectiveVariant(name, ms.Conf.ActiveVersion))
-		c.verSel.OnChanged = func(v string) { core.SwitchServiceVersion(ms, v) }
+		c.verSel.SetSelected(packages.VariantLabel(name, packages.EffectiveVariant(name, ms.Conf.ActiveVersion)))
+		c.verSel.OnChanged = func(label string) { core.SwitchServiceVersion(ms, packages.VariantFromLabel(name, label)) }
 		if c.installing {
 			c.verSel.Disable()
 		} else {
@@ -352,7 +352,7 @@ func serviceMenu(c *svcCard) *fyne.Menu {
 		var sub []*fyne.MenuItem
 		for _, v := range spec.Variants {
 			v := v
-			it := fyne.NewMenuItem(v.Version, func() { core.SwitchServiceVersion(ms, v.Version) })
+			it := fyne.NewMenuItem(packages.VariantLabel(name, v.Version), func() { core.SwitchServiceVersion(ms, v.Version) })
 			it.Checked = v.Version == current
 			sub = append(sub, it)
 		}
