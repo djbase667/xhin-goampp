@@ -123,7 +123,8 @@ func buildBackupPage() (fyne.CanvasObject, fyne.CanvasObject) {
 
 	refreshBackupPage()
 	return nil, container.NewVScroll(container.NewVBox(
-		mainCard, vSpace(8), whenCard, vSpace(8), whereCard, vSpace(8), keepCard, vSpace(8), pwCard))
+		mainCard, vSpace(8), whenCard, vSpace(8), whereCard, vSpace(8), keepCard, vSpace(8), pwCard,
+		vSpace(16), buildConfigBackupCard()))
 }
 
 func refreshBackupPage() {
@@ -161,6 +162,7 @@ func refreshBackupPage() {
 	backupUI.password.SetText(b.Password)
 	backupUI.loading = false
 	refreshBackupStatus()
+	refreshConfigBackupList()
 }
 
 func refreshBackupStatus() {

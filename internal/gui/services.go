@@ -366,6 +366,11 @@ func serviceMenu(c *svcCard) *fyne.Menu {
 		dir := filepath.Join(core.App.BaseDir, filepath.FromSlash(spec.InstallDir))
 		items = append(items, fyne.NewMenuItemWithIcon("Open folder", theme.FolderOpenIcon(), func() { core.OpenFolder(dir) }))
 	}
+	if installed {
+		if _, ok := core.ConfigBackupInfoFor(name); ok {
+			items = append(items, fyne.NewMenuItemWithIcon("Back up config files…", theme.DocumentSaveIcon(), func() { askConfigBackup(name) }))
+		}
+	}
 	if name == "Apache" && inCatalog && installed {
 		items = append(items, fyne.NewMenuItemSeparator())
 		if core.ApacheHTTPSEnabled() {
