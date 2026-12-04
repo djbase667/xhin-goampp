@@ -209,6 +209,7 @@ func rebuildContent() {
 		{key: "vhosts", title: "Virtual Hosts", icon: theme.HomeIcon(), build: buildVhostsPage},
 		{key: "editor", title: "Config Editor", icon: theme.DocumentCreateIcon(), build: buildEditorPage, onShow: populateEditorDropdown},
 		{key: "startup", title: "Startup", icon: theme.MediaPlayIcon(), build: buildStartupPage, onShow: refreshStartupPage},
+		{key: "schedule", title: "Schedule", icon: theme.HistoryIcon(), build: buildSchedulePage, onShow: refreshSchedulePage},
 		{key: "settings", title: "Settings", icon: theme.SettingsIcon(), build: buildSettingsPage},
 	}
 

@@ -107,6 +107,8 @@ func AutoStartServices() {
 			App.AppendLog(fmt.Sprintf("[auto-start] %s: %v", name, err))
 		}
 	}
+
+	StartStackScheduler()
 }
 
 // buildManagedServices wraps each configured service, reusing the live

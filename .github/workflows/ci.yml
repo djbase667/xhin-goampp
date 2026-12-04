@@ -37,6 +37,21 @@ jobs:
       - name: Test
         run: go test ./... -count=1
 
+      # Renders every page off-screen (light and dark) so layout changes can
+      # be reviewed from the workflow artifact without a desktop session.
+      - name: GUI snapshots
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force gui-snapshots | Out-Null
+          $env:GOAMPP_SNAPSHOT = (Resolve-Path gui-snapshots).Path
+          go test ./internal/gui -run TestGUISnapshots -count=1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gui-snapshots
+          path: gui-snapshots/*.png
+          if-no-files-found: warn
+
   test-linux:
     runs-on: ubuntu-latest
     env:

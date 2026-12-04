@@ -37,6 +37,22 @@ type GlobalSettings struct {
 	NginxSitesDir string `json:"nginx_sites_dir"`
 
 	ActiveWebServer string `json:"active_web_server,omitempty"`
+
+	Schedule StackSchedule `json:"schedule"`
+}
+
+// StackSchedule starts and stops the web stack (web server, PHP, MySQL,
+// phpMyAdmin) automatically: on the listed days, at Start, and again at
+// Stop. A Stop earlier than Start runs past midnight into the next day.
+type StackSchedule struct {
+	Enabled bool `json:"enabled"`
+	// Days holds "mon" ... "sun".
+	Days  []string `json:"days"`
+	Start string   `json:"start,omitempty"` // "08:00"
+	Stop  string   `json:"stop,omitempty"`  // "18:00"
+	// MySQLSeparate leaves MySQL out of the schedule: it is neither
+	// started nor stopped by it, so it can keep running on its own.
+	MySQLSeparate bool `json:"mysql_separate,omitempty"`
 }
 
 type ServiceConf struct {
