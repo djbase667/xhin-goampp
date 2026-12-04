@@ -24,6 +24,7 @@ const (
 	backupRunLayout      = "2006-01-02_150405"
 	backupAllFile        = "all-databases.sql.gz"
 	backupUsersFile      = "users.sql.gz"
+	defaultBackupMaxAge  = 90 // days
 )
 
 // backupRunDirRe matches the folders this feature creates, and only those:
@@ -42,6 +43,9 @@ func withBackupDefaults(b config.MySQLBackup) config.MySQLBackup {
 	}
 	if b.Keep < 0 {
 		b.Keep = 0
+	}
+	if b.MaxAgeDays == 0 || b.MaxAgeDays < -1 {
+		b.MaxAgeDays = defaultBackupMaxAge
 	}
 	return b
 }
@@ -115,34 +119,49 @@ func backupDue(b config.MySQLBackup, now time.Time) bool {
 	return !slot.IsZero() && slot.After(last)
 }
 
-// backupsToRemove returns the run folders beyond the newest keep, oldest
-// last. Only folders named like a backup run that hold the full dump count.
-func backupsToRemove(folder string, keep int) []string {
-	if keep <= 0 {
-		return nil
-	}
+// backupsToRemove returns the run folders to delete: those beyond the newest
+// keep (0 = no limit) and those older than maxAgeDays (-1 = no limit), by the
+// date in their name. The newest backup is never removed, and only folders
+// named like a backup run that hold the full dump are considered.
+func backupsToRemove(folder string, keep, maxAgeDays int, now time.Time) []string {
 	entries, err := os.ReadDir(folder)
 	if err != nil {
 		return nil
 	}
-	var runs []string
+	type run struct {
+		name string
+		at   time.Time
+	}
+	var runs []run
 	for _, e := range entries {
 		if !e.IsDir() || !backupRunDirRe.MatchString(e.Name()) {
+			continue
+		}
+		at, err := time.ParseInLocation(backupRunLayout, e.Name(), now.Location())
+		if err != nil {
 			continue
 		}
 		if _, err := os.Stat(filepath.Join(folder, e.Name(), backupAllFile)); err != nil {
 			continue
 		}
-		runs = append(runs, e.Name())
+		runs = append(runs, run{e.Name(), at})
 	}
-	slices.Sort(runs)
-	slices.Reverse(runs) // newest first; the names sort by time
-	if len(runs) <= keep {
-		return nil
+	slices.SortFunc(runs, func(a, b run) int { return b.at.Compare(a.at) }) // newest first
+
+	cutoff := time.Time{}
+	if maxAgeDays > 0 {
+		cutoff = now.AddDate(0, 0, -maxAgeDays)
 	}
 	var out []string
-	for _, r := range runs[keep:] {
-		out = append(out, filepath.Join(folder, r))
+	for i, r := range runs {
+		if i == 0 {
+			continue // always keep the newest backup
+		}
+		tooMany := keep > 0 && i >= keep
+		tooOld := !cutoff.IsZero() && r.at.Before(cutoff)
+		if tooMany || tooOld {
+			out = append(out, filepath.Join(folder, r.name))
+		}
 	}
 	return out
 }

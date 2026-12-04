@@ -153,7 +153,7 @@ func runMySQLBackup(now time.Time, kind string) error {
 		return err
 	}
 	App.AppendLog(fmt.Sprintf("[backup] %s backup written to %s", kind, dir))
-	for _, old := range backupsToRemove(filepath.Dir(dir), b.Keep) {
+	for _, old := range backupsToRemove(filepath.Dir(dir), b.Keep, b.MaxAgeDays, now) {
 		if err := os.RemoveAll(old); err != nil {
 			App.AppendLog("[backup] removing old backup " + old + ": " + err.Error())
 		} else {

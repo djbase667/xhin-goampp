@@ -54,6 +54,9 @@ type MySQLBackup struct {
 	Folder string `json:"folder,omitempty"`
 	// Keep is how many backups to keep; 0 keeps all of them.
 	Keep int `json:"keep,omitempty"`
+	// MaxAgeDays deletes backups older than this many days. 0 means the
+	// default of 90 days; -1 keeps backups regardless of age.
+	MaxAgeDays int `json:"max_age_days,omitempty"`
 	// Password for root, when one was set; empty means none.
 	Password string `json:"password,omitempty"`
 

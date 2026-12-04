@@ -30,6 +30,7 @@ var backupUI struct {
 	clock     *widget.Select
 	folder    *widget.Label
 	keep      *widget.Select
+	maxAge    *widget.Select
 	password  *widget.Entry
 
 	folderValue string // "" = default folder
@@ -40,6 +41,8 @@ var (
 	backupDayNames   = []string{"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}
 	backupKeepLabels = []string{"All backups", "Last 7", "Last 14", "Last 30", "Last 60"}
 	backupKeepValues = []int{0, 7, 14, 30, 60}
+	backupAgeLabels  = []string{"Never", "30 days", "60 days", "90 days", "180 days", "365 days"}
+	backupAgeValues  = []int{-1, 30, 60, 90, 180, 365}
 )
 
 func buildBackupPage() (fyne.CanvasObject, fyne.CanvasObject) {
@@ -89,6 +92,7 @@ func buildBackupPage() (fyne.CanvasObject, fyne.CanvasObject) {
 	})
 
 	backupUI.keep = widget.NewSelect(backupKeepLabels, func(string) { save() })
+	backupUI.maxAge = widget.NewSelect(backupAgeLabels, func(string) { save() })
 
 	backupUI.password = widget.NewPasswordEntry()
 	backupUI.password.SetPlaceHolder("No password")
@@ -101,8 +105,12 @@ func buildBackupPage() (fyne.CanvasObject, fyne.CanvasObject) {
 	whenCard := newTitledCard("When", "Works while Xhin GoAmpp is running, also minimised to the tray.", nil, when)
 	whereCard := newTitledCard("Where", "", nil,
 		container.NewBorder(nil, nil, nil, container.NewHBox(choose, reset), backupUI.folder))
-	keepCard := newTitledCard("Keep", "Older backups beyond this number are deleted after each successful backup.", nil,
-		container.NewHBox(minSized(backupUI.keep, 160, 0)))
+	keepCard := newTitledCard("Keep",
+		"After each successful backup, older backups are deleted when they exceed the number to keep or the age limit. The newest backup is always kept.",
+		nil, container.NewHBox(
+			container.NewCenter(widget.NewLabel("Keep")), minSized(backupUI.keep, 150, 0), hSpace(16),
+			container.NewCenter(widget.NewLabel("Delete backups older than")), minSized(backupUI.maxAge, 130, 0),
+		))
 	pwCard := newTitledCard("MySQL root password",
 		"Only needed if you gave MySQL's root user a password. It is stored in config.json.",
 		nil, container.NewBorder(nil, nil, nil, setPw, backupUI.password))
@@ -142,6 +150,14 @@ func refreshBackupPage() {
 		backupUI.keep.Options = backupKeepLabels
 		backupUI.keep.SetSelected(backupKeepLabels[keepIdx])
 	}
+	ageLabel := fmt.Sprintf("%d days", b.MaxAgeDays)
+	if i := slices.Index(backupAgeValues, b.MaxAgeDays); i >= 0 {
+		ageLabel = backupAgeLabels[i]
+		backupUI.maxAge.Options = backupAgeLabels
+	} else {
+		backupUI.maxAge.Options = append(slices.Clone(backupAgeLabels), ageLabel)
+	}
+	backupUI.maxAge.SetSelected(ageLabel)
 	backupUI.password.SetText(b.Password)
 	backupUI.loading = false
 	refreshBackupStatus()
@@ -181,6 +197,11 @@ func backupFromUI() config.MySQLBackup {
 		b.Keep = backupKeepValues[i]
 	} else if n, err := strconv.Atoi(strings.TrimPrefix(backupUI.keep.Selected, "Last ")); err == nil {
 		b.Keep = n
+	}
+	if i := slices.Index(backupAgeLabels, backupUI.maxAge.Selected); i >= 0 {
+		b.MaxAgeDays = backupAgeValues[i]
+	} else if n, err := strconv.Atoi(strings.TrimSuffix(backupUI.maxAge.Selected, " days")); err == nil {
+		b.MaxAgeDays = n
 	}
 	return b
 }

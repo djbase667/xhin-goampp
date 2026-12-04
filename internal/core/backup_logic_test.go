@@ -79,9 +79,8 @@ func TestBackupFolderDefault(t *testing.T) {
 	}
 }
 
-func TestBackupsToRemove(t *testing.T) {
-	dir := t.TempDir()
-	runs := []string{"2026-12-01_220000", "2026-12-02_220000", "2026-12-03_220000", "2026-12-04_220000"}
+func makeBackupRuns(t *testing.T, dir string, runs ...string) {
+	t.Helper()
 	for _, r := range runs {
 		if err := os.MkdirAll(filepath.Join(dir, r), 0o755); err != nil {
 			t.Fatal(err)
@@ -90,21 +89,73 @@ func TestBackupsToRemove(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+}
+
+func TestBackupsToRemoveByCount(t *testing.T) {
+	dir := t.TempDir()
+	runs := []string{"2026-12-01_220000", "2026-12-02_220000", "2026-12-03_220000", "2026-12-04_220000"}
+	makeBackupRuns(t, dir, runs...)
 	// Things retention must never touch.
 	_ = os.MkdirAll(filepath.Join(dir, "my-own-folder"), 0o755)
 	_ = os.MkdirAll(filepath.Join(dir, "2026-11-01_220000"), 0o755) // no dump inside
 	_ = os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("x"), 0o644)
 
-	got := backupsToRemove(dir, 2)
+	now := at(4, "22:01")
+	got := backupsToRemove(dir, 2, -1, now)
 	want := []string{filepath.Join(dir, runs[1]), filepath.Join(dir, runs[0])}
 	if !slices.Equal(got, want) {
 		t.Fatalf("remove = %v, want %v", got, want)
 	}
-	if got := backupsToRemove(dir, 0); got != nil {
+	if got := backupsToRemove(dir, 0, -1, now); got != nil {
 		t.Fatalf("keep all removed %v", got)
 	}
-	if got := backupsToRemove(dir, 10); got != nil {
+	if got := backupsToRemove(dir, 10, -1, now); got != nil {
 		t.Fatalf("keep 10 removed %v", got)
+	}
+}
+
+func TestBackupsToRemoveByAge(t *testing.T) {
+	dir := t.TempDir()
+	makeBackupRuns(t, dir, "2026-08-01_220000", "2026-09-05_220000", "2026-09-06_220000", "2026-12-04_220000")
+	now := at(5, "10:00") // 5 Dec 2026; 90 days back is 6 Sep 10:00
+
+	got := backupsToRemove(dir, 0, 90, now)
+	want := []string{filepath.Join(dir, "2026-09-05_220000"), filepath.Join(dir, "2026-08-01_220000")}
+	if !slices.Equal(got, want) {
+		t.Fatalf("remove = %v, want %v", got, want)
+	}
+	if got := backupsToRemove(dir, 0, -1, now); got != nil {
+		t.Fatalf("no age limit removed %v", got)
+	}
+	// Count and age together remove the union of both: keep 3 alone would
+	// remove only 1 Aug, the age limit adds 5 Sep.
+	got = backupsToRemove(dir, 3, 90, now)
+	want = []string{filepath.Join(dir, "2026-09-05_220000"), filepath.Join(dir, "2026-08-01_220000")}
+	if !slices.Equal(got, want) {
+		t.Fatalf("count+age remove = %v, want %v", got, want)
+	}
+	// Keep 1 removes everything but the newest, whatever its age.
+	if got := backupsToRemove(dir, 1, 90, now); len(got) != 3 {
+		t.Fatalf("keep 1 removed %v, want 3 folders", got)
+	}
+}
+
+// After a long pause the only backups left are all old: the newest stays.
+func TestBackupsToRemoveKeepsNewest(t *testing.T) {
+	dir := t.TempDir()
+	makeBackupRuns(t, dir, "2026-01-01_220000", "2026-01-02_220000")
+	got := backupsToRemove(dir, 0, 30, at(5, "10:00"))
+	if want := []string{filepath.Join(dir, "2026-01-01_220000")}; !slices.Equal(got, want) {
+		t.Fatalf("remove = %v, want %v", got, want)
+	}
+}
+
+func TestBackupMaxAgeDefault(t *testing.T) {
+	if got := withBackupDefaults(config.MySQLBackup{}).MaxAgeDays; got != 90 {
+		t.Fatalf("default max age = %d, want 90", got)
+	}
+	if got := withBackupDefaults(config.MySQLBackup{MaxAgeDays: -1}).MaxAgeDays; got != -1 {
+		t.Fatalf("never = %d, want -1", got)
 	}
 }
 
