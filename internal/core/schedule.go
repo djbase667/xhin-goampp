@@ -151,6 +151,10 @@ func scheduledStop(s config.StackSchedule) {
 	names := StackScheduleServices(s)
 	App.AppendLog(fmt.Sprintf("[schedule] %s: stopping %s", s.Stop, strings.Join(names, ", ")))
 	for _, name := range slices.Backward(names) {
+		if name == "MySQL" && MySQLBackupRunning() {
+			App.AppendLog("[schedule] MySQL is busy with a backup — left running")
+			continue
+		}
 		if ms := App.findService(name); ms != nil && ms.Service != nil && ms.Service.Running() {
 			if err := ms.Service.Stop(); err != nil {
 				App.AppendLog(fmt.Sprintf("[schedule] %s: stop: %v", name, err))

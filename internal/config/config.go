@@ -39,6 +39,26 @@ type GlobalSettings struct {
 	ActiveWebServer string `json:"active_web_server,omitempty"`
 
 	Schedule StackSchedule `json:"schedule"`
+
+	MySQLBackup MySQLBackup `json:"mysql_backup"`
+}
+
+// MySQLBackup dumps every MySQL (MariaDB) database, plus the user accounts
+// and grants on their own, daily or weekly at a set time.
+type MySQLBackup struct {
+	Enabled   bool   `json:"enabled"`
+	Frequency string `json:"frequency,omitempty"` // "daily" or "weekly"
+	Weekday   string `json:"weekday,omitempty"`   // "mon" ... "sun", for weekly
+	Time      string `json:"time,omitempty"`      // "22:00"
+	// Folder is where backups go; empty means <base>/backups/mysql.
+	Folder string `json:"folder,omitempty"`
+	// Keep is how many backups to keep; 0 keeps all of them.
+	Keep int `json:"keep,omitempty"`
+	// Password for root, when one was set; empty means none.
+	Password string `json:"password,omitempty"`
+
+	LastRun    string `json:"last_run,omitempty"`    // RFC 3339, last scheduled attempt
+	LastResult string `json:"last_result,omitempty"` // shown on the Backup page
 }
 
 // StackSchedule starts and stops the web stack (web server, PHP, MySQL,

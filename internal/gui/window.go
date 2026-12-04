@@ -210,6 +210,7 @@ func rebuildContent() {
 		{key: "editor", title: "Config Editor", icon: theme.DocumentCreateIcon(), build: buildEditorPage, onShow: populateEditorDropdown},
 		{key: "startup", title: "Startup", icon: theme.MediaPlayIcon(), build: buildStartupPage, onShow: refreshStartupPage},
 		{key: "schedule", title: "Schedule", icon: theme.HistoryIcon(), build: buildSchedulePage, onShow: refreshSchedulePage},
+		{key: "backup", title: "Backup", icon: theme.StorageIcon(), build: buildBackupPage, onShow: refreshBackupPage},
 		{key: "settings", title: "Settings", icon: theme.SettingsIcon(), build: buildSettingsPage},
 	}
 
