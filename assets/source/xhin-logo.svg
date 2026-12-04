@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B33A8"/>
+      <stop offset="1" stop-color="#2C1760"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FE36A"/>
+      <stop offset="1" stop-color="#4FB848"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background tile -->
+  <rect x="20" y="20" width="960" height="960" rx="110" fill="url(#bg)"/>
+
+  <!-- big X (shadow + white) -->
+  <g stroke-linecap="round" stroke-width="150" fill="none">
+    <g stroke="#1A0D40" opacity="0.55" transform="translate(0,22)">
+      <line x1="220" y1="190" x2="780" y2="750"/>
+      <line x1="780" y1="190" x2="220" y2="750"/>
+    </g>
+    <g stroke="#FFFFFF">
+      <line x1="220" y1="190" x2="780" y2="750"/>
+      <line x1="780" y1="190" x2="220" y2="750"/>
+    </g>
+  </g>
+
+  <!-- ===== outline layer (drawn thick, underneath) ===== -->
+  <g fill="#173A1A" stroke="#173A1A" stroke-width="24" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M660 690 Q830 740 820 600" fill="none" stroke-width="96"/>
+    <path d="M800 610 L860 560 L835 640 Z"/>
+    <path d="M395 265 L425 165 L470 245 Z"/>
+    <path d="M465 240 L500 135 L540 240 Z"/>
+    <path d="M530 245 L575 165 L605 265 Z"/>
+    <ellipse cx="410" cy="775" rx="78" ry="44"/>
+    <ellipse cx="590" cy="775" rx="78" ry="44"/>
+    <ellipse cx="500" cy="590" rx="205" ry="195"/>
+    <circle cx="500" cy="405" r="172"/>
+    <ellipse cx="305" cy="575" rx="48" ry="30" transform="rotate(-35 305 575)"/>
+    <ellipse cx="695" cy="575" rx="48" ry="30" transform="rotate(35 695 575)"/>
+  </g>
+
+  <!-- ===== fill layer ===== -->
+  <path d="M660 690 Q830 740 820 600" fill="none" stroke="url(#skin)" stroke-width="72" stroke-linecap="round"/>
+  <path d="M800 610 L860 560 L835 640 Z" fill="#FF8A3D" stroke="#FF8A3D" stroke-width="8" stroke-linejoin="round"/>
+  <g fill="#FF8A3D" stroke="#FF8A3D" stroke-width="8" stroke-linejoin="round">
+    <path d="M395 265 L425 165 L470 245 Z"/>
+    <path d="M465 240 L500 135 L540 240 Z"/>
+    <path d="M530 245 L575 165 L605 265 Z"/>
+  </g>
+  <g fill="#4FB848">
+    <ellipse cx="410" cy="775" rx="78" ry="44"/>
+    <ellipse cx="590" cy="775" rx="78" ry="44"/>
+  </g>
+  <g fill="#FFF3D6">
+    <circle cx="365" cy="790" r="9"/><circle cx="400" cy="796" r="9"/><circle cx="435" cy="792" r="9"/>
+    <circle cx="565" cy="792" r="9"/><circle cx="600" cy="796" r="9"/><circle cx="635" cy="790" r="9"/>
+  </g>
+  <ellipse cx="500" cy="590" rx="205" ry="195" fill="url(#skin)"/>
+  <circle cx="500" cy="405" r="172" fill="#8FE36A"/>
+  <ellipse cx="305" cy="575" rx="48" ry="30" transform="rotate(-35 305 575)" fill="#6CCB57"/>
+  <ellipse cx="695" cy="575" rx="48" ry="30" transform="rotate(35 695 575)" fill="#6CCB57"/>
+
+  <!-- belly plates -->
+  <ellipse cx="500" cy="640" rx="125" ry="120" fill="#E8F8C4"/>
+  <g stroke="#B9DE8F" stroke-width="8" fill="none" stroke-linecap="round">
+    <path d="M405 600 Q500 625 595 600"/>
+    <path d="M395 650 Q500 678 605 650"/>
+    <path d="M410 700 Q500 726 590 700"/>
+  </g>
+
+  <!-- spots -->
+  <g fill="#5FC24E" opacity="0.8">
+    <circle cx="395" cy="330" r="16"/><circle cx="615" cy="320" r="12"/><circle cx="630" cy="355" r="9"/>
+  </g>
+
+  <!-- eyes -->
+  <g stroke="#173A1A" stroke-width="10">
+    <circle cx="430" cy="395" r="56" fill="#FFFFFF"/>
+    <circle cx="570" cy="395" r="56" fill="#FFFFFF"/>
+  </g>
+  <g fill="#1F1235">
+    <circle cx="442" cy="405" r="26"/>
+    <circle cx="558" cy="405" r="26"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="451" cy="395" r="9"/>
+    <circle cx="567" cy="395" r="9"/>
+  </g>
+  <!-- brows -->
+  <g stroke="#173A1A" stroke-width="14" stroke-linecap="round" fill="none">
+    <path d="M385 322 Q420 305 460 325"/>
+    <path d="M540 325 Q580 305 615 322"/>
+  </g>
+
+  <!-- cheeks -->
+  <g fill="#FF8FA3" opacity="0.6">
+    <ellipse cx="380" cy="470" rx="28" ry="16"/>
+    <ellipse cx="620" cy="470" rx="28" ry="16"/>
+  </g>
+
+  <!-- mouth with fangs -->
+  <path d="M435 470 Q500 545 565 470 Q500 495 435 470 Z" fill="#7A1F3D" stroke="#173A1A" stroke-width="9" stroke-linejoin="round"/>
+  <g fill="#FFFFFF" stroke="#173A1A" stroke-width="5" stroke-linejoin="round">
+    <path d="M458 479 L470 503 L482 484 Z"/>
+    <path d="M518 484 L530 503 L542 479 Z"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="500" y="925" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="92" letter-spacing="10" fill="#FFFFFF">XHIN</text>
+</svg>
