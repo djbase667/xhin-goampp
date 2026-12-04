@@ -300,4 +300,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$VERSION" "dist/packages/xhinxhingoampp-$VERSION-linux-amd64.tar.gz" "dist/packages/xhinxhingoampp-$VERSION-linux-amd64.AppImage" "dist/packages/xhinxhingoampp-$VERSION-linux-amd64.deb" "dist/packages/xhinxhingoampp-$VERSION-linux-amd64.rpm" --clobber
+          gh release upload "$VERSION" "dist/packages/xhingoampp-$VERSION-linux-amd64.tar.gz" "dist/packages/xhingoampp-$VERSION-linux-amd64.AppImage" "dist/packages/xhingoampp-$VERSION-linux-amd64.deb" "dist/packages/xhingoampp-$VERSION-linux-amd64.rpm" --clobber
