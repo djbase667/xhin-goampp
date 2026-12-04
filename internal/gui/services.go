@@ -27,6 +27,7 @@ type svcCard struct {
 
 	version   *canvas.Text
 	badge     *canvas.Text
+	ssl       *canvas.Text
 	status    *statusPill
 	statusBox fyne.CanvasObject
 	primary   *widget.Button
@@ -173,6 +174,9 @@ func newServiceCard(ms *core.ManagedService) *svcCard {
 	c.badge = canvas.NewText("", themeColor(theme.ColorNamePrimary))
 	c.badge.TextSize = 11
 	c.badge.TextStyle = fyne.TextStyle{Bold: true}
+	c.ssl = canvas.NewText("", colSuccess)
+	c.ssl.TextSize = 11
+	c.ssl.TextStyle = fyne.TextStyle{Bold: true}
 
 	title := boldText(name, 12.5)
 	left := container.NewHBox(
@@ -181,6 +185,7 @@ func newServiceCard(ms *core.ManagedService) *svcCard {
 		hSpace(2),
 		container.NewCenter(title),
 		container.NewCenter(c.version),
+		container.NewCenter(c.ssl),
 		container.NewCenter(c.badge),
 	)
 
@@ -259,6 +264,20 @@ func (c *svcCard) refresh() {
 	port := ""
 	if ms.Conf.Port > 0 {
 		port = fmt.Sprintf("  :%d", ms.Conf.Port)
+	}
+	sslText := ""
+	if name == "Apache" && running {
+		if ports := core.ApacheSSLPorts(); len(ports) > 0 {
+			parts := make([]string, len(ports))
+			for i, p := range ports {
+				parts[i] = fmt.Sprintf(":%d", p)
+			}
+			sslText = "  SSL " + strings.Join(parts, " ")
+		}
+	}
+	if c.ssl.Text != sslText {
+		c.ssl.Text = sslText
+		c.ssl.Refresh()
 	}
 	muted := themeColor(colorMuted)
 	accent := themeColor(theme.ColorNamePrimary)
