@@ -366,6 +366,19 @@ func serviceMenu(c *svcCard) *fyne.Menu {
 		dir := filepath.Join(core.App.BaseDir, filepath.FromSlash(spec.InstallDir))
 		items = append(items, fyne.NewMenuItemWithIcon("Open folder", theme.FolderOpenIcon(), func() { core.OpenFolder(dir) }))
 	}
+	if name == "Apache" && inCatalog && installed {
+		items = append(items, fyne.NewMenuItemSeparator())
+		if core.ApacheHTTPSEnabled() {
+			items = append(items,
+				fyne.NewMenuItemWithIcon("Open https://localhost", theme.ViewFullScreenIcon(), func() { core.OpenPath("https://localhost/") }),
+				fyne.NewMenuItemWithIcon("Disable HTTPS", theme.CancelIcon(), func() { go core.DisableApacheHTTPS() }))
+		} else {
+			items = append(items, fyne.NewMenuItemWithIcon("Enable HTTPS (localhost)", theme.ConfirmIcon(), func() { go core.EnableApacheHTTPS() }))
+		}
+		trust := fyne.NewMenuItemWithIcon("Trust local certificate…", theme.InfoIcon(), func() { go core.TrustLocalCA() })
+		trust.Disabled = !core.LocalCAExists()
+		items = append(items, trust, fyne.NewMenuItemSeparator())
+	}
 	if inCatalog && len(spec.Variants) > 0 {
 		current := packages.EffectiveVariant(name, ms.Conf.ActiveVersion)
 		var sub []*fyne.MenuItem

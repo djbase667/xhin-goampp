@@ -94,6 +94,7 @@ func AutoStartServices() {
 	apachePath := filepath.Join(App.BaseDir, "bin", "apache", "bin", "httpd.exe")
 	if _, err := os.Stat(apachePath); err == nil {
 		apache.EnsureApacheRuntimeFiles(App.BaseDir, App.AppendLog)
+		ensureApacheHTTPS()
 	}
 
 	for _, name := range App.Cfg.Settings.AutoStart {

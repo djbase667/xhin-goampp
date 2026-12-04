@@ -211,6 +211,9 @@ func StartService(ms *ManagedService) {
 				return
 			}
 			UiRefreshServices()
+			if name == "Apache" {
+				ensureApacheHTTPS()
+			}
 			if err := svc.Start(); err != nil {
 				App.AppendLog(fmt.Sprintf("[%s] start: %v", name, err))
 			}
@@ -223,6 +226,9 @@ func StartService(ms *ManagedService) {
 			App.AppendLog(fmt.Sprintf("[%s] exe missing: %s", ms.Conf.Name, ms.Service.ExePath))
 			return
 		}
+	}
+	if ms.Conf.Name == "Apache" {
+		ensureApacheHTTPS()
 	}
 	if err := ms.Service.Start(); err != nil {
 		App.AppendLog(fmt.Sprintf("[%s] start: %v", ms.Conf.Name, err))
