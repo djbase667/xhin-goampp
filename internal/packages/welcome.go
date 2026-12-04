@@ -43,8 +43,15 @@ func EnsurePhpRuntimeDLLs(baseDir string, log func(string)) {
 			continue
 		}
 		for _, dll := range dlls {
-			src := filepath.Join(runtimeDir, dll)
+			// Mirror the newest copy we can find. PHP 8.6+ (VS18) builds refuse
+			// to start with a VC++ runtime older than the one they were linked
+			// against, and a DLL next to php-cgi.exe wins over System32, so a
+			// stale bundled copy must never shadow a newer system install.
+			src := newestRuntimeDLL(filepath.Join(runtimeDir, dll), dll)
 			dst := filepath.Join(phpDir, dll)
+			if have := dllFileVersion(dst); have != 0 && have >= dllFileVersion(src) {
+				continue
+			}
 			if err := copyFileIfChanged(src, dst); err != nil {
 				log("  self-heal: failed to mirror " + dll + " into " + name + ": " + err.Error())
 			}

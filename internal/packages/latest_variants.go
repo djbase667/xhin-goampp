@@ -251,6 +251,8 @@ func phpCompilerKey(branch string) (string, bool) {
 		return "nts-vs16-x64", true
 	case "8.4", "8.5":
 		return "nts-vs17-x64", true
+	case "8.6":
+		return "nts-vs18-x64", true
 	default:
 		return "", false
 	}
