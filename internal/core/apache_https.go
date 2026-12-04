@@ -22,7 +22,7 @@ import (
 
 var apacheHTTPSMu sync.Mutex
 
-func apacheRoot() string    { return filepath.Join(App.BaseDir, "bin", "apache") }
+func apacheRoot() string     { return filepath.Join(App.BaseDir, "bin", "apache") }
 func apacheConfPath() string { return filepath.Join(apacheRoot(), "conf", "httpd.conf") }
 
 // ApacheHTTPSEnabled reports whether the managed HTTPS config is switched on.
