@@ -27,10 +27,15 @@ func buildConfigBackupCard() fyne.CanvasObject {
 		_ = os.MkdirAll(dir, 0o755)
 		core.OpenFolder(dir)
 	})
+	updates := widget.NewButtonWithIcon("Update backups", theme.HistoryIcon(), func() {
+		dir := core.UpdateBackupFolder()
+		_ = os.MkdirAll(dir, 0o755)
+		core.OpenFolder(dir)
+	})
 	refreshConfigBackupList()
 	return newTitledCard("Config files",
-		"Back up the configuration files of an installed package on demand. When a backup already exists you choose to overwrite it or keep both. Private keys of the local HTTPS certificate are never copied.",
-		open, configBackupUI.list)
+		"Back up the configuration files of an installed package on demand. When a backup already exists you choose to overwrite it or keep both. Private keys of the local HTTPS certificate are never copied. Package updates keep your configuration and save it, with the new version's clean defaults, under Update backups.",
+		container.NewHBox(updates, open), configBackupUI.list)
 }
 
 func refreshConfigBackupList() {

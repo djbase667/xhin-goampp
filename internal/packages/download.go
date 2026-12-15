@@ -356,6 +356,17 @@ func HttpDownload(url, dest string, log func(string), onProgress func(done, tota
 }
 
 func ExtractZip(zipPath, destDir, stripTop string, onProgress func(done, total int64)) error {
+	return extractZip(zipPath, destDir, stripTop, onProgress, nil)
+}
+
+// ExtractZipMatching extracts only the files whose archive path (after the
+// top folder is stripped, with forward slashes) keep accepts. Updates use it
+// to save a package's clean default configuration next to the user's own.
+func ExtractZipMatching(zipPath, destDir, stripTop string, keep func(rel string) bool) error {
+	return extractZip(zipPath, destDir, stripTop, nil, keep)
+}
+
+func extractZip(zipPath, destDir, stripTop string, onProgress func(done, total int64), keep func(rel string) bool) error {
 	r, err := zip.OpenReader(zipPath)
 	if err != nil {
 		return err
@@ -384,6 +395,9 @@ func ExtractZip(zipPath, destDir, stripTop string, onProgress func(done, total i
 			name = strings.TrimPrefix(name, stripTop)
 		}
 		if name == "" {
+			continue
+		}
+		if keep != nil && (f.FileInfo().IsDir() || !keep(name)) {
 			continue
 		}
 

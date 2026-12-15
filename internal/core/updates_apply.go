@@ -16,12 +16,6 @@ import (
 	"goampp/internal/pathenv"
 )
 
-type updateFileSnapshot struct {
-	path string
-	data []byte
-	mode os.FileMode
-}
-
 func AvailableServiceUpdates() []packages.ServiceUpdateInfo {
 	packages.UpdateStateMu.RLock()
 	defer packages.UpdateStateMu.RUnlock()
@@ -97,7 +91,7 @@ func applyServiceUpdate(name string) error {
 	App.AppendLog(fmt.Sprintf("[%s] updating %s → %s", name,
 		CompactServiceVersion(name, info.Current.Version),
 		CompactServiceVersion(name, info.Latest.Version)))
-	if err := updatePackageFromResolution(name, variant, App.BaseDir, info.Latest, preserve, App.AppendLog, uiDownloadProgress); err != nil {
+	if err := updatePackageFromResolution(name, variant, App.BaseDir, info.Current.Version, info.Latest, preserve, App.AppendLog, uiDownloadProgress); err != nil {
 		return err
 	}
 
@@ -190,56 +184,7 @@ func preservedUpdateFiles(ms *ManagedService) []string {
 	return paths
 }
 
-func captureUpdateFiles(paths []string) ([]updateFileSnapshot, error) {
-	seen := map[string]bool{}
-	snapshots := make([]updateFileSnapshot, 0, len(paths))
-	for _, path := range paths {
-		if path == "" {
-			continue
-		}
-		clean := filepath.Clean(path)
-		key := strings.ToLower(clean)
-		if seen[key] {
-			continue
-		}
-		seen[key] = true
-
-		info, err := os.Stat(clean)
-		if os.IsNotExist(err) {
-			continue
-		}
-		if err != nil {
-			return nil, err
-		}
-		if info.IsDir() {
-			continue
-		}
-		data, err := os.ReadFile(clean)
-		if err != nil {
-			return nil, err
-		}
-		snapshots = append(snapshots, updateFileSnapshot{path: clean, data: data, mode: info.Mode()})
-	}
-	return snapshots, nil
-}
-
-func restoreUpdateFiles(snapshots []updateFileSnapshot) error {
-	for _, snapshot := range snapshots {
-		if err := os.MkdirAll(filepath.Dir(snapshot.path), 0o755); err != nil {
-			return err
-		}
-		mode := snapshot.mode.Perm()
-		if mode == 0 {
-			mode = 0o644
-		}
-		if err := os.WriteFile(snapshot.path, snapshot.data, mode); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func updatePackageFromResolution(name, variant, baseDir string, resolved packages.DownloadResolution, preserve []string, log func(string), progress packages.ProgressFunc) error {
+func updatePackageFromResolution(name, variant, baseDir, fromVersion string, resolved packages.DownloadResolution, preserve []string, log func(string), progress packages.ProgressFunc) error {
 	spec, ok := packages.DownloadCatalog[name]
 	if !ok {
 		return fmt.Errorf("no download info registered for %q", name)
@@ -278,9 +223,13 @@ func updatePackageFromResolution(name, variant, baseDir string, resolved package
 		installDir = canonicalDir + "-" + variant
 	}
 
-	snapshots, err := captureUpdateFiles(preserve)
+	set := updatePreserveSets[name]
+	snapshots, err := snapshotPackageConfig(canonicalDir, set.preserve, preserve, log)
 	if err != nil {
 		return fmt.Errorf("preserve configuration: %w", err)
+	}
+	if len(snapshots) > 0 {
+		log(fmt.Sprintf("[%s] keeping your configuration: %d file(s)", name, len(snapshots)))
 	}
 	restored := false
 	defer func() {
@@ -311,6 +260,19 @@ func updatePackageFromResolution(name, variant, baseDir string, resolved package
 	}); err != nil {
 		progress("idle", name, 0, 0)
 		return fmt.Errorf("download: %w", err)
+	}
+
+	if len(snapshots) > 0 || len(set.defaults) > 0 {
+		zipPath := ""
+		if spec.Kind == "zip" {
+			zipPath = dlPath
+		}
+		recordDir := newUpdateRecordDir(baseDir, name, time.Now())
+		if err := writeUpdateRecord(recordDir, name, fromVersion, resolved.Version, snapshots, zipPath, resolved.StripTop, set.defaults); err != nil {
+			log(fmt.Sprintf("[%s] saving the update record failed (your configuration is still kept): %v", name, err))
+		} else {
+			log(fmt.Sprintf("[%s] previous configuration and new defaults saved in %s", name, recordDir))
+		}
 	}
 
 	if err := packages.EnsureInstallDir(installDir); err != nil {
@@ -361,18 +323,24 @@ func updatePackageFromResolution(name, variant, baseDir string, resolved package
 		}
 	}
 
-	if err := restoreUpdateFiles(snapshots); err != nil {
-		progress("idle", name, 0, 0)
-		return fmt.Errorf("restore configuration: %w", err)
-	}
-	restored = true
-
+	// The post-install step prepares the new version's files; the user's
+	// configuration goes back on top afterwards, so it cannot rewrite
+	// settings such as DocumentRoot, ServerName or display_errors.
 	if spec.PostInstall != nil {
 		progress("post-install", name, 0, 0)
 		if err := spec.PostInstall(canonicalDir, log); err != nil {
 			progress("idle", name, 0, 0)
 			return fmt.Errorf("post-install: %w", err)
 		}
+	}
+
+	if err := restoreUpdateFiles(snapshots); err != nil {
+		progress("idle", name, 0, 0)
+		return fmt.Errorf("restore configuration: %w", err)
+	}
+	restored = true
+	if len(snapshots) > 0 {
+		log(fmt.Sprintf("[%s] your configuration was put back (%d file(s))", name, len(snapshots)))
 	}
 
 	if spec.CheckFile != "" {
