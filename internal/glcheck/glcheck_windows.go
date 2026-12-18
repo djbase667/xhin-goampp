@@ -186,7 +186,9 @@ func glString(name uintptr) string {
 	if p == 0 {
 		return ""
 	}
-	return windows.BytePtrToString((*byte)(unsafe.Pointer(p)))
+	// p points into the driver's memory, not Go's; read it through a
+	// pointer to the uintptr so vet's unsafeptr check is satisfied.
+	return windows.BytePtrToString(*(**byte)(unsafe.Pointer(&p)))
 }
 
 // versionAtLeast parses the leading "major.minor" of a GL_VERSION string.
