@@ -101,7 +101,7 @@ func Offer(exeDir string, r Result, log func(string)) bool {
 		"This happens in virtual machines without 3D acceleration (such as Hyper-V's "+
 		"\"Microsoft Hyper-V Video\" adapter) and in some remote sessions. The tray icon "+
 		"works, but the window cannot be drawn.\r\n\r\n"+
-		"Set up the Mesa software renderer now? About 15 MB is downloaded from "+
+		"Set up the Mesa software renderer now? About 25 MB is downloaded from "+
 		"github.com/djbase667/xhin-goampp and placed next to xhingoampp.exe, for this "+
 		"program only. Xhin GoAmpp then restarts.\r\n\r\n"+
 		"Yes = set up and restart     No = continue without a window",

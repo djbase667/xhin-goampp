@@ -21,6 +21,7 @@ A native desktop web-stack control panel written in Go. On Windows, GoAMPP ships
 - **Automatic virtual hosts** — saving a vhost or creating a project writes the hosts file, Apache `vhosts.conf` and Nginx `sites/`, then reloads the running web server
 - **Update checks** — installed packages are compared with the latest releases twice a day; update one or all from the Services page
 - **Updates keep your configuration** — Apache and Nginx keep their whole `conf` folder (own certificates included), PHP its `php.ini`, MySQL its `my.ini`; the previous files and the clean defaults of the new version are saved side by side in `backups\updates\<package>\` with a README listing what differs
+- **Works in virtual machines** — on a PC without OpenGL 2.1 (such as a Hyper-V VM without 3D acceleration) Xhin GoAmpp explains the problem and offers to set up Mesa's software renderer next to `xhingoampp.exe`, so the window opens anyway
 - **Fyne GUI** — compact list layout, light/dark theme that follows Windows, live activity log, per-package install progress
 - **System tray** with close-to-tray and launch-with-Windows
 - **Built-in config editor** (Ctrl+S to save), **"Add tools to PATH"**, **startup service selection**, **zombie process sweep** at launch
