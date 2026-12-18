@@ -37,6 +37,18 @@ jobs:
       - name: Test
         run: go test ./... -count=1
 
+      # The runners have no GPU, like a Hyper-V VM: build the Mesa bundle the
+      # release ships and check that it gives the GUI OpenGL 2.1 here.
+      - name: Mesa software renderer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./.github/scripts/mesa-bundle.ps1 -Out "$env:RUNNER_TEMP/xhingoampp-mesa-x64.zip"
+          $env:XHIN_MESA_ZIP = "$env:RUNNER_TEMP/xhingoampp-mesa-x64.zip"
+          go test ./internal/glcheck -run TestProbeWithMesa -count=1 -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       # Renders every page off-screen (light and dark) so layout changes can
       # be reviewed from the workflow artifact without a desktop session.
       - name: GUI snapshots

@@ -79,3 +79,11 @@ Filename: "{app}\xhingoampp.exe"; Description: "{cm:LaunchProgram,Xhin GoAmpp}";
 ; Caches only. bin\, conf\ and www\ hold user data and are left in place.
 Type: filesandordirs; Name: "{app}\downloads"
 Type: filesandordirs; Name: "{app}\tmp"
+; The Mesa software renderer the app installs on PCs without OpenGL 2.1.
+Type: files; Name: "{app}\opengl32.dll"
+Type: files; Name: "{app}\libgallium_wgl.dll"
+Type: files; Name: "{app}\libglapi.dll"
+Type: files; Name: "{app}\mesa-*.txt"
+Type: files; Name: "{app}\vcruntime140.dll"
+Type: files; Name: "{app}\vcruntime140_1.dll"
+Type: files; Name: "{app}\msvcp140.dll"

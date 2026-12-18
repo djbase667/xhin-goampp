@@ -218,6 +218,11 @@ jobs:
             gh release create $env:VERSION --title "Xhin GoAmpp $env:VERSION" --generate-notes
           }
           gh release upload $env:VERSION "xhingoampp-$env:VERSION-windows-amd64.zip" (Get-Item dist/xhingoampp-setup-*.exe).FullName --clobber
+          # Software OpenGL for VMs without 3D acceleration; the app fetches
+          # it from releases/latest/download/xhingoampp-mesa-x64.zip.
+          ./.github/scripts/mesa-bundle.ps1 -Out xhingoampp-mesa-x64.zip
+          gh release upload $env:VERSION xhingoampp-mesa-x64.zip --clobber
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   release-linux:
     needs: [tag, release]

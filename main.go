@@ -7,11 +7,13 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sync/atomic"
 	"syscall"
 
 	"golang.org/x/sys/windows"
 
 	"goampp/internal/core"
+	"goampp/internal/glcheck"
 	"goampp/internal/gui"
 	_ "goampp/internal/services"
 	"goampp/internal/vhost"
@@ -29,11 +31,38 @@ func main() {
 	if err != nil {
 		die("executable path: " + err.Error())
 	}
-	if err := core.Init(filepath.Dir(exePath)); err != nil {
+	exeDir := filepath.Dir(exePath)
+	if err := core.Init(exeDir); err != nil {
 		die(err.Error())
+	}
+
+	// The window needs OpenGL 2.1; a VM without 3D acceleration has none.
+	// Find out before the GUI starts, and offer the software renderer.
+	gl := glcheck.Prepare(exeDir)
+	core.App.AppendLog(gl.String())
+	if gl.Known && !gl.OK {
+		if !core.HasTrayFlag() && glcheck.Offer(exeDir, gl, core.App.AppendLog) {
+			if err := glcheck.Restart(); err == nil {
+				return // no services run yet, so nothing to stop
+			}
+		}
+		gui.BeforeShow = func() bool {
+			if !offerBusy.CompareAndSwap(false, true) {
+				return false
+			}
+			go func() {
+				defer offerBusy.Store(false)
+				if glcheck.Offer(exeDir, gl, core.App.AppendLog) {
+					gui.RestartApp(glcheck.Restart)
+				}
+			}()
+			return false
+		}
 	}
 	gui.Run(core.HasTrayFlag(), core.AutoStartServices)
 }
+
+var offerBusy atomic.Bool
 
 // hideRun handles "goampp.exe --hide-run <exe> [args]": start a program with
 // no console window and exit. Services use it for helpers that would

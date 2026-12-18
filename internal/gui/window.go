@@ -489,7 +489,13 @@ func installTray(a fyne.App, w fyne.Window) {
 	if !ok {
 		return
 	}
-	show := fyne.NewMenuItem("Show Xhin GoAmpp", func() { w.Show(); w.RequestFocus() })
+	show := fyne.NewMenuItem("Show Xhin GoAmpp", func() {
+		if BeforeShow != nil && !BeforeShow() {
+			return
+		}
+		w.Show()
+		w.RequestFocus()
+	})
 	start := fyne.NewMenuItem("Start stack", func() { go core.EnsureStackEssentials() })
 	stop := fyne.NewMenuItem("Stop all services", func() { go core.StopAllServices() })
 	auto := fyne.NewMenuItem("Launch with Windows", nil)
@@ -509,6 +515,26 @@ func installTray(a fyne.App, w fyne.Window) {
 		desk.SetSystemTrayIcon(logo)
 	}
 	desk.SetSystemTrayWindow(w)
+}
+
+// BeforeShow, when set, runs before the tray's Show item opens the window;
+// returning false keeps the window closed. main sets it when the computer
+// has no usable OpenGL, to explain why and offer the software renderer.
+var BeforeShow func() bool
+
+// RestartApp stops every service, then runs start (which launches the new
+// process) and quits. Services stop first so the new process can bind
+// their ports.
+func RestartApp(start func() error) {
+	core.SetStatus("Restarting...")
+	go func() {
+		core.StopAllServices()
+		if err := start(); err != nil {
+			core.App.AppendLog("restart: " + err.Error())
+			return
+		}
+		fyne.Do(core.App.Fyne.Quit)
+	}()
 }
 
 func quitApp() {
