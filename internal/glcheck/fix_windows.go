@@ -106,7 +106,7 @@ func Offer(exeDir string, r Result, log func(string)) bool {
 		"program only. Xhin GoAmpp then restarts.\r\n\r\n"+
 		"Yes = set up and restart     No = continue without a window",
 		windows.MB_ICONWARNING|windows.MB_YESNO)
-	if answer != windows.IDYES {
+	if answer != idYes {
 		log("OpenGL: software renderer declined; the window will not open")
 		return false
 	}
@@ -136,6 +136,8 @@ func Restart() error {
 	cmd.Dir = filepath.Dir(exe)
 	return cmd.Start()
 }
+
+const idYes = 6 // IDYES, the Yes button of a MessageBox
 
 func msgBox(text string, flags uint32) int32 {
 	t, _ := windows.UTF16PtrFromString(text)
