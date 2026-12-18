@@ -29,7 +29,7 @@ jobs:
             Copy-Item "$env:RUNNER_TEMP/gl.test.exe" $dir
             if ($drv) { $env:GALLIUM_DRIVER = $drv } else { Remove-Item Env:GALLIUM_DRIVER -ErrorAction SilentlyContinue }
             Write-Host "===== GALLIUM_DRIVER='$drv'"
-            & "$dir/gl.test.exe" -test.run TestDiagMesaDriver -test.v 2>&1 | Out-Host
+            & "$dir/gl.test.exe" '-test.run=TestDiagMesaDriver' '-test.v' 2>&1 | Out-Host
             Write-Host ("exit code: {0} (0x{0:X8})" -f $LASTEXITCODE)
           }
           exit 0
