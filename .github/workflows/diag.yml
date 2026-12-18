@@ -33,3 +33,28 @@ jobs:
             Write-Host ("exit code: {0} (0x{0:X8})" -f $LASTEXITCODE)
           }
           exit 0
+      - name: Run the real app per driver
+        shell: pwsh
+        run: |
+          go build -ldflags="-H windowsgui" -o "$env:RUNNER_TEMP/xhingoampp.exe" .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Expand-Archive "$env:RUNNER_TEMP/mesa.zip" "$env:RUNNER_TEMP/mesa" -Force
+          foreach ($drv in 'd3d12', 'llvmpipe', 'nomesa') {
+            $dir = Join-Path $env:RUNNER_TEMP "app-$drv"
+            New-Item -ItemType Directory -Force $dir | Out-Null
+            Copy-Item "$env:RUNNER_TEMP/xhingoampp.exe" $dir
+            if ($drv -ne 'nomesa') { Copy-Item "$env:RUNNER_TEMP/mesa/*.dll" $dir; $env:GALLIUM_DRIVER = $drv }
+            else { Remove-Item Env:GALLIUM_DRIVER -ErrorAction SilentlyContinue }
+            $p = Start-Process "$dir/xhingoampp.exe" -PassThru
+            Start-Sleep 25
+            $p.Refresh()
+            if ($p.HasExited) { Write-Host ("===== {0}: EXITED code 0x{1:X8}" -f $drv, $p.ExitCode) }
+            else {
+              $title = (Get-Process -Id $p.Id).MainWindowTitle
+              Write-Host "===== ${drv}: still running after 25s, window title '$title'"
+              Stop-Process -Id $p.Id -Force
+            }
+          }
+          Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-5)} -ErrorAction SilentlyContinue |
+            Where-Object { $_.Message -match 'xhingoampp' } | Select-Object -First 5 | ForEach-Object { Write-Host "EVENT: $($_.Message)" }
+          exit 0
