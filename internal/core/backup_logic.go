@@ -71,38 +71,15 @@ func backupFolder(b config.MySQLBackup, baseDir string) string {
 	return filepath.Join(baseDir, "backups", "mysql")
 }
 
-// isBackupSlot reports whether day d is a backup day.
-func isBackupDay(b config.MySQLBackup, d time.Time) bool {
-	return b.Frequency != backupWeekly || dayKey(d.Weekday()) == b.Weekday
-}
-
-func slotOn(b config.MySQLBackup, d time.Time) time.Time {
-	mins, _ := parseClock(b.Time)
-	y, m, day := d.Date()
-	return time.Date(y, m, day, mins/60, mins%60, 0, 0, d.Location())
+func backupSlots(b config.MySQLBackup) slotSpec {
+	return slotSpec{frequency: b.Frequency, weekday: b.Weekday, clock: b.Time}
 }
 
 // lastBackupSlot is the most recent scheduled backup moment at or before now.
-func lastBackupSlot(b config.MySQLBackup, now time.Time) time.Time {
-	for i := 0; i <= 7; i++ {
-		d := now.AddDate(0, 0, -i)
-		if s := slotOn(b, d); isBackupDay(b, d) && !s.After(now) {
-			return s
-		}
-	}
-	return time.Time{}
-}
+func lastBackupSlot(b config.MySQLBackup, now time.Time) time.Time { return backupSlots(b).last(now) }
 
 // nextBackupSlot is the first scheduled backup moment after now.
-func nextBackupSlot(b config.MySQLBackup, now time.Time) time.Time {
-	for i := 0; i <= 7; i++ {
-		d := now.AddDate(0, 0, i)
-		if s := slotOn(b, d); isBackupDay(b, d) && s.After(now) {
-			return s
-		}
-	}
-	return time.Time{}
-}
+func nextBackupSlot(b config.MySQLBackup, now time.Time) time.Time { return backupSlots(b).next(now) }
 
 // backupDue reports whether a scheduled backup has not run yet: the latest
 // slot lies after the last attempt. A slot missed while the PC was off is
@@ -111,12 +88,8 @@ func backupDue(b config.MySQLBackup, now time.Time) bool {
 	if !b.Enabled || validateBackup(b) != nil {
 		return false
 	}
-	last, err := time.Parse(time.RFC3339, b.LastRun)
-	if err != nil {
-		return false // no baseline yet: SetMySQLBackup sets one when enabling
-	}
-	slot := lastBackupSlot(b, now)
-	return !slot.IsZero() && slot.After(last)
+	// No baseline yet: SetMySQLBackup sets one when enabling.
+	return backupSlots(b).due(b.LastRun, now)
 }
 
 // backupsToRemove returns the run folders to delete: those beyond the newest

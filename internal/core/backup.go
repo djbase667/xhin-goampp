@@ -150,6 +150,8 @@ func runMySQLBackup(now time.Time, kind string) error {
 		result := fmt.Sprintf("Last backup FAILED on %s: %v", now.Format("Mon 2 Jan 15:04"), err)
 		App.AppendLog("[backup] " + kind + " backup failed: " + err.Error())
 		recordBackupResult(now, result)
+		Notify("backup_failed", "MySQL backup FAILED",
+			fmt.Sprintf("The %s MySQL backup of %s failed:\n\n  %v\n\nCheck the Backup page in Xhin GoAmpp.", kind, now.Format("Mon 2 Jan 2006 15:04"), err))
 		return err
 	}
 	App.AppendLog(fmt.Sprintf("[backup] %s backup written to %s", kind, dir))
@@ -161,6 +163,8 @@ func runMySQLBackup(now time.Time, kind string) error {
 		}
 	}
 	recordBackupResult(now, fmt.Sprintf("Last backup OK on %s.", now.Format("Mon 2 Jan 15:04")))
+	Notify("backup_ok", "MySQL backup OK",
+		fmt.Sprintf("The %s MySQL backup of %s succeeded.\n\nSaved in: %s", kind, now.Format("Mon 2 Jan 2006 15:04"), dir))
 	return nil
 }
 

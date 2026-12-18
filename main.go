@@ -4,9 +4,11 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"syscall"
 
@@ -20,6 +22,11 @@ import (
 )
 
 func main() {
+	// A self-update runs the new exe with --version to prove it starts.
+	if len(os.Args) == 2 && os.Args[1] == "--version" {
+		fmt.Println("Xhin GoAmpp " + core.Version)
+		return
+	}
 	if vhost.HandleElevatedHostsHelper() {
 		return
 	}
@@ -34,6 +41,14 @@ func main() {
 	exeDir := filepath.Dir(exePath)
 	if err := core.Init(exeDir); err != nil {
 		die(err.Error())
+	}
+	core.CleanupAfterSelfUpdate()
+	for _, a := range os.Args[1:] {
+		if from, ok := strings.CutPrefix(a, core.UpdatedFromFlag); ok {
+			core.App.AppendLog(fmt.Sprintf("[self-update] updated from %s to %s", from, core.Version))
+			core.Notify("app_updated", "Updated to "+core.Version,
+				fmt.Sprintf("Xhin GoAmpp updated itself from %s to %s.\n\nRelease notes: %s", from, core.Version, core.AppReleasesPage()))
+		}
 	}
 
 	// The window needs OpenGL 2.1; a VM without 3D acceleration has none.

@@ -37,6 +37,18 @@ jobs:
       - name: Test
         run: go test ./... -count=1
 
+      # A self-update starts the downloaded exe with --version and only
+      # installs it when it reports the expected version; check that a GUI
+      # build answers on stdout.
+      - name: Self-update version handshake
+        shell: pwsh
+        run: |
+          go build -ldflags="-H windowsgui -X goampp/internal/core.Version=v9.8.7" -o "$env:RUNNER_TEMP/xhingoampp.exe" .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $out = (& "$env:RUNNER_TEMP/xhingoampp.exe" --version | Out-String).Trim()
+          Write-Host "reported: '$out'"
+          if ($out -ne 'Xhin GoAmpp v9.8.7') { Write-Error "unexpected --version output"; exit 1 }
+
       # The runners have no GPU, like a Hyper-V VM: build the Mesa bundle the
       # release ships and check that it gives the GUI OpenGL 2.1 here.
       - name: Mesa software renderer

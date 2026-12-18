@@ -132,6 +132,8 @@ func runStackScheduler() {
 func scheduledStart(s config.StackSchedule) {
 	names := StackScheduleServices(s)
 	App.AppendLog(fmt.Sprintf("[schedule] %s–%s: starting %s", s.Start, s.Stop, strings.Join(names, ", ")))
+	Notify("schedule", "Schedule started the web stack",
+		fmt.Sprintf("The schedule (%s–%s) started: %s.", s.Start, s.Stop, strings.Join(names, ", ")))
 	for _, name := range names {
 		ms := App.findService(name)
 		if ms == nil || ms.Service == nil || !ms.Conf.Enabled || ms.Service.Running() {
@@ -150,6 +152,8 @@ func scheduledStart(s config.StackSchedule) {
 func scheduledStop(s config.StackSchedule) {
 	names := StackScheduleServices(s)
 	App.AppendLog(fmt.Sprintf("[schedule] %s: stopping %s", s.Stop, strings.Join(names, ", ")))
+	Notify("schedule", "Schedule stopped the web stack",
+		fmt.Sprintf("The schedule stopped at %s: %s.", s.Stop, strings.Join(names, ", ")))
 	for _, name := range slices.Backward(names) {
 		if name == "MySQL" && MySQLBackupRunning() {
 			App.AppendLog("[schedule] MySQL is busy with a backup — left running")
