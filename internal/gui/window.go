@@ -99,6 +99,7 @@ func Run(startHidden bool, onReady func()) {
 		Progress:        guiDownloadProgress,
 		UpdateCheckDone: func() { refreshServiceList(); setUpdateRefreshBusy(false) },
 		UpdateApplyDone: func() { refreshServiceList(); setUpdateApplyBusy(false) },
+		Quit:            func() { fyne.Do(a.Quit) },
 	}
 
 	if err := packages.LoadPersistedLatestCatalog(core.App.BaseDir); err != nil {
@@ -211,6 +212,8 @@ func rebuildContent() {
 		{key: "startup", title: "Startup", icon: theme.MediaPlayIcon(), build: buildStartupPage, onShow: refreshStartupPage},
 		{key: "schedule", title: "Schedule", icon: theme.HistoryIcon(), build: buildSchedulePage, onShow: refreshSchedulePage},
 		{key: "backup", title: "Backup", icon: theme.StorageIcon(), build: buildBackupPage, onShow: refreshBackupPage},
+		{key: "updates", title: "Updates", icon: theme.DownloadIcon(), build: buildUpdatesPage, onShow: refreshUpdatesPage},
+		{key: "notifications", title: "Notifications", icon: theme.MailComposeIcon(), build: buildNotificationsPage, onShow: refreshNotificationsPage},
 		{key: "settings", title: "Settings", icon: theme.SettingsIcon(), build: buildSettingsPage},
 	}
 

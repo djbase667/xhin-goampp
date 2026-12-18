@@ -20,7 +20,19 @@ type UIHooks struct {
 	// buttons. Called via Do.
 	UpdateCheckDone func()
 	UpdateApplyDone func()
+	// Quit closes the GUI and ends the process.
+	Quit func()
 }
+
+// UiQuit asks the front end to quit.
+func UiQuit() {
+	if UI.Quit != nil {
+		UI.Quit()
+	}
+}
+
+// UiUpdateCheckDone refreshes the update badges after a background check.
+func UiUpdateCheckDone() { uiUpdateCheckDone() }
 
 var UI UIHooks
 

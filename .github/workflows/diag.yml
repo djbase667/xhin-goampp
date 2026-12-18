@@ -2,8 +2,11 @@ name: Diag
 on:
   push:
     branches: ['diag/**']
+permissions:
+  contents: write
 jobs:
-  mesa:
+  snapshots:
+    if: "!startsWith(github.event.head_commit.message, 'diag: page snapshots')"
     runs-on: windows-latest
     env:
       CGO_ENABLED: "1"
@@ -13,48 +16,15 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - name: Mesa bundle
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ./.github/scripts/mesa-bundle.ps1 -Out "$env:RUNNER_TEMP/mesa.zip"
-      - name: Probe per driver
+      - name: Render pages
         shell: pwsh
         run: |
-          go test -c -o "$env:RUNNER_TEMP/gl.test.exe" ./internal/glcheck
-          $env:XHIN_MESA_ZIP = "$env:RUNNER_TEMP/mesa.zip"
-          foreach ($drv in '', 'llvmpipe', 'd3d12', 'zink') {
-            $dir = Join-Path $env:RUNNER_TEMP "run-$drv"
-            New-Item -ItemType Directory -Force $dir | Out-Null
-            Copy-Item "$env:RUNNER_TEMP/gl.test.exe" $dir
-            if ($drv) { $env:GALLIUM_DRIVER = $drv } else { Remove-Item Env:GALLIUM_DRIVER -ErrorAction SilentlyContinue }
-            Write-Host "===== GALLIUM_DRIVER='$drv'"
-            & "$dir/gl.test.exe" '-test.run=TestDiagMesaDriver' '-test.v' 2>&1 | Out-Host
-            Write-Host ("exit code: {0} (0x{0:X8})" -f $LASTEXITCODE)
-          }
-          exit 0
-      - name: Run the real app per driver
-        shell: pwsh
-        run: |
-          go build -ldflags="-H windowsgui" -o "$env:RUNNER_TEMP/xhingoampp.exe" .
+          New-Item -ItemType Directory -Force snaps | Out-Null
+          $env:GOAMPP_SNAPSHOT = (Resolve-Path snaps).Path
+          go test ./internal/gui -run TestGUISnapshots -count=1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Expand-Archive "$env:RUNNER_TEMP/mesa.zip" "$env:RUNNER_TEMP/mesa" -Force
-          foreach ($drv in 'd3d12', 'llvmpipe', 'nomesa') {
-            $dir = Join-Path $env:RUNNER_TEMP "app-$drv"
-            New-Item -ItemType Directory -Force $dir | Out-Null
-            Copy-Item "$env:RUNNER_TEMP/xhingoampp.exe" $dir
-            if ($drv -ne 'nomesa') { Copy-Item "$env:RUNNER_TEMP/mesa/*.dll" $dir; $env:GALLIUM_DRIVER = $drv }
-            else { Remove-Item Env:GALLIUM_DRIVER -ErrorAction SilentlyContinue }
-            $p = Start-Process "$dir/xhingoampp.exe" -PassThru
-            Start-Sleep 25
-            $p.Refresh()
-            if ($p.HasExited) { Write-Host ("===== {0}: EXITED code 0x{1:X8}" -f $drv, $p.ExitCode) }
-            else {
-              $title = (Get-Process -Id $p.Id).MainWindowTitle
-              Write-Host "===== ${drv}: still running after 25s, window title '$title'"
-              Stop-Process -Id $p.Id -Force
-            }
-          }
-          Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-5)} -ErrorAction SilentlyContinue |
-            Where-Object { $_.Message -match 'xhingoampp' } | Select-Object -First 5 | ForEach-Object { Write-Host "EVENT: $($_.Message)" }
-          exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f snaps/*.png
+          git commit -m "diag: page snapshots"
+          git push origin HEAD:${{ github.ref_name }}

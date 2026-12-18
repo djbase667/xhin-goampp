@@ -87,3 +87,6 @@ Type: files; Name: "{app}\mesa-*.txt"
 Type: files; Name: "{app}\vcruntime140.dll"
 Type: files; Name: "{app}\vcruntime140_1.dll"
 Type: files; Name: "{app}\msvcp140.dll"
+; Left behind by a self-update.
+Type: files; Name: "{app}\xhingoampp.exe.old"
+Type: files; Name: "{app}\xhingoampp.exe.new"

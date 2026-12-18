@@ -41,6 +41,42 @@ type GlobalSettings struct {
 	Schedule StackSchedule `json:"schedule"`
 
 	MySQLBackup MySQLBackup `json:"mysql_backup"`
+
+	UpdateCheck UpdateCheck `json:"update_check"`
+
+	Notifications Notifications `json:"notifications"`
+}
+
+// UpdateCheck looks for new versions of the installed packages and of
+// Xhin GoAmpp itself on a schedule. It is on by default: weekly, Thursday
+// at 22:00.
+type UpdateCheck struct {
+	// Enabled is nil until the user changes it, which means on.
+	Enabled   *bool  `json:"enabled,omitempty"`
+	Frequency string `json:"frequency,omitempty"` // "daily" or "weekly"
+	Weekday   string `json:"weekday,omitempty"`   // "mon" ... "sun"
+	Time      string `json:"time,omitempty"`      // "22:00"
+
+	LastRun    string `json:"last_run,omitempty"`
+	LastResult string `json:"last_result,omitempty"`
+}
+
+// Notifications sends e-mail through the user's own mail server.
+type Notifications struct {
+	Enabled  bool   `json:"enabled"`
+	Host     string `json:"smtp_host,omitempty"`
+	Port     int    `json:"smtp_port,omitempty"`
+	Security string `json:"security,omitempty"` // "starttls", "tls" or "none"
+	// SkipVerify accepts a self-signed server certificate.
+	SkipVerify bool   `json:"skip_verify,omitempty"`
+	Username   string `json:"username,omitempty"`
+	// Password is encrypted with Windows DPAPI for the current user.
+	Password string   `json:"password_dpapi,omitempty"`
+	From     string   `json:"from,omitempty"`
+	To       []string `json:"to,omitempty"`
+	// Events switches each kind of notification on or off; a missing key
+	// uses that event's default.
+	Events map[string]bool `json:"events,omitempty"`
 }
 
 // MySQLBackup dumps every MySQL (MariaDB) database, plus the user accounts
