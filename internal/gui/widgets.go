@@ -30,7 +30,12 @@ func newCard(content fyne.CanvasObject) fyne.CanvasObject {
 // newTitledCard is a card with a small heading and optional actions on the right.
 func newTitledCard(title, subtitle string, actions fyne.CanvasObject, body fyne.CanvasObject) fyne.CanvasObject {
 	head := container.NewVBox(boldText(title, 13))
-	if subtitle != "" {
+	switch {
+	case len(subtitle) > 70:
+		// A canvas.Text never wraps, so a long one would make the whole
+		// page wider than the window and push buttons out of sight.
+		head.Add(wrapMuted(subtitle))
+	case subtitle != "":
 		head.Add(mutedText(subtitle, 11.5))
 	}
 	var top fyne.CanvasObject = head
