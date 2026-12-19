@@ -13,6 +13,7 @@ import (
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 
+	"goampp/internal/config"
 	"goampp/internal/core"
 )
 
@@ -34,6 +35,7 @@ var notifyUI struct {
 	to         *widget.Entry
 	status     *widget.Label
 	save, test *widget.Button
+	check      *widget.Button
 
 	events     *fyne.Container
 	eventsNote *widget.Label
@@ -75,6 +77,7 @@ func buildNotificationsPage() (fyne.CanvasObject, fyne.CanvasObject) {
 	notifyUI.save = widget.NewButtonWithIcon("Save", theme.DocumentSaveIcon(), func() { saveMailServer(false) })
 	notifyUI.save.Importance = widget.HighImportance
 	notifyUI.test = widget.NewButtonWithIcon("Save and send test e-mail", theme.MailSendIcon(), func() { saveMailServer(true) })
+	notifyUI.check = widget.NewButtonWithIcon("Test connection", theme.SearchIcon(), testMailConnection)
 
 	label := func(s string) fyne.CanvasObject { return widget.NewLabel(s) }
 	form := container.New(layout.NewFormLayout(),
@@ -87,9 +90,9 @@ func buildNotificationsPage() (fyne.CanvasObject, fyne.CanvasObject) {
 		label("To"), notifyUI.to,
 	)
 	serverCard := newTitledCard("Mail server",
-		"Use your own mail server or provider (for example Microsoft 365: smtp.office365.com, STARTTLS 587). The password is encrypted for your Windows account and never stored in plain text. Separate several recipients with commas.",
+		"Use your own mail server or provider (for example Microsoft 365: smtp.office365.com, STARTTLS 587). The password is encrypted for your Windows account and never stored in plain text. Separate several recipients with commas. Test connection checks the entered settings without saving them or sending an e-mail.",
 		nil, container.NewVBox(notifyUI.enabled, form, notifyUI.skipVerify,
-			container.NewHBox(notifyUI.save, notifyUI.test), notifyUI.status))
+			container.NewHBox(notifyUI.check, notifyUI.save, notifyUI.test), notifyUI.status))
 
 	notifyUI.events = container.NewVBox()
 	notifyUI.eventsNote = widget.NewLabel("")
@@ -169,7 +172,9 @@ func refreshNotifyEvents() {
 	notifyUI.events.Refresh()
 }
 
-func saveMailServer(sendTest bool) {
+// mailFormValues reads the Mail server tab. The password is nil when the
+// field was not touched, so the stored one is kept or used.
+func mailFormValues() (config.Notifications, *string, error) {
 	n, _ := core.NotificationSettings()
 	n.Enabled = notifyUI.enabled.Checked
 	n.Host = strings.TrimSpace(notifyUI.host.Text)
@@ -178,8 +183,7 @@ func saveMailServer(sendTest bool) {
 	}
 	port, err := strconv.Atoi(strings.TrimSpace(notifyUI.port.Text))
 	if err != nil {
-		notifyUI.status.SetText("Not saved: enter a valid port.")
-		return
+		return n, nil, fmt.Errorf("enter a valid port")
 	}
 	n.Port = port
 	n.SkipVerify = notifyUI.skipVerify.Checked
@@ -187,8 +191,7 @@ func saveMailServer(sendTest bool) {
 	n.From = strings.TrimSpace(notifyUI.from.Text)
 	to, err := core.ParseRecipients(notifyUI.to.Text)
 	if err != nil {
-		notifyUI.status.SetText("Not saved: " + err.Error() + ".")
-		return
+		return n, nil, err
 	}
 	n.To = to
 
@@ -196,6 +199,35 @@ func saveMailServer(sendTest bool) {
 	if notifyUI.pwTouched && notifyUI.password.Text != "" {
 		pw := notifyUI.password.Text
 		newPw = &pw
+	}
+	return n, newPw, nil
+}
+
+func testMailConnection() {
+	n, newPw, err := mailFormValues()
+	if err != nil {
+		notifyUI.status.SetText("Cannot test: " + err.Error() + ".")
+		return
+	}
+	notifyUI.status.SetText("Testing the connection…")
+	notifyUI.check.Disable()
+	go func() {
+		report, err := core.TestMailConnection(n, newPw)
+		fyne.Do(func() {
+			notifyUI.check.Enable()
+			if err == nil {
+				report += "\n\nThe settings work. Press Save to keep them."
+			}
+			notifyUI.status.SetText(report)
+		})
+	}()
+}
+
+func saveMailServer(sendTest bool) {
+	n, newPw, err := mailFormValues()
+	if err != nil {
+		notifyUI.status.SetText("Not saved: " + err.Error() + ".")
+		return
 	}
 	if err := core.SetNotificationServer(n, newPw); err != nil {
 		notifyUI.status.SetText("Not saved: " + err.Error() + ".")

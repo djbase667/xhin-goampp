@@ -73,9 +73,9 @@ func TestExtractAppFromZip(t *testing.T) {
 	dir := t.TempDir()
 	zipPath := filepath.Join(dir, "rel.zip")
 	makeTestZip(t, zipPath, map[string]string{
-		"xhingoampp/xhingoampp.exe":        "NEW EXE",
-		"xhingoampp/runtime/msvcp140.dll":  "DLL",
-		"xhingoampp/README.txt":            "readme",
+		"xhingoampp/xhingoampp.exe":       "NEW EXE",
+		"xhingoampp/runtime/msvcp140.dll": "DLL",
+		"xhingoampp/README.txt":           "readme",
 	})
 	out := filepath.Join(dir, "xhingoampp.exe.new")
 	if err := extractAppFromZip(zipPath, out, dir); err != nil {
