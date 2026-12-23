@@ -105,13 +105,13 @@ jobs:
           '{"pid":1,"mode":"window","user":"ci"}' | Set-Content "$dir/xhingoampp.owner"
           $task = Start-Process "$dir/xhingoampp.exe" -ArgumentList '--background' -PassThru
           Start-Sleep 6
-          $task.Refresh()
+          $task.Refresh(); $waited = -not $task.HasExited
           $log = Get-Content "$dir/logs/xhingoampp.log" -Raw
           $f.Dispose()
           Start-Sleep 5
           Get-Process xhingoampp -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir*" } | Stop-Process -Force
-          if ($task.HasExited -or $log -notmatch 'manages it for now') {
-            Write-Host "exited: $($task.HasExited) code: $(if ($task.HasExited) { '0x{0:X8}' -f $task.ExitCode })"
+          if (-not $waited -or $log -notmatch 'manages it for now') {
+            Write-Host "waited: $waited"
             Write-Host ($log -split "`n" | Select-Object -Last 8 | Out-String)
             Write-Error "the startup task did not wait for the window"; exit 1
           }
