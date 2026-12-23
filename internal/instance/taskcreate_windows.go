@@ -116,12 +116,13 @@ function Done($ok, $msg) {
 try {
   $cred = Get-Credential -UserName %[2]s -Message 'Xhin GoAmpp: the password of the account that runs Xhin GoAmpp without signing in. Windows stores it with the task.'
   if (-not $cred) { Done $false 'cancelled' }
+  $user = $cred.UserName.TrimStart('\')
   $a = New-ScheduledTaskAction -Execute %[3]s -Argument '--background' -WorkingDirectory %[4]s
   $t = New-ScheduledTaskTrigger -AtStartup
   $s = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
-  Register-ScheduledTask -TaskPath %[5]s -TaskName %[6]s -Action $a -Trigger $t -Settings $s -User $cred.UserName -Password $cred.GetNetworkCredential().Password -RunLevel %[7]s -Description 'Runs Xhin GoAmpp in the background, without a window, from Windows startup.' -Force | Out-Null
+  Register-ScheduledTask -TaskPath %[5]s -TaskName %[6]s -Action $a -Trigger $t -Settings $s -User $user -Password $cred.GetNetworkCredential().Password -RunLevel %[7]s -Description 'Runs Xhin GoAmpp in the background, without a window, from Windows startup.' -Force | Out-Null
   %[8]sStart-ScheduledTask -TaskPath %[5]s -TaskName %[6]s
-  Done $true $cred.UserName
+  Done $true $user
 } catch {
   Done $false $_.Exception.Message
 }`, psQuote(resultFile), psQuote(o.User), psQuote(exePath), psQuote(filepath.Dir(exePath)),

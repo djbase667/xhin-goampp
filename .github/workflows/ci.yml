@@ -132,13 +132,13 @@ jobs:
         shell: pwsh
         run: |
           $pw = 'Xg!' + [guid]::NewGuid().ToString('N').Substring(0, 16)
-          net user xhintask $pw /add | Out-Null
+          New-LocalUser xhintask -Password (ConvertTo-SecureString $pw -AsPlainText -Force) -PasswordNeverExpires | Out-Null
           $env:XHIN_TEST_TASK_USER = "$env:COMPUTERNAME\xhintask"
           $env:XHIN_TEST_TASK_PASS = $pw
           $env:XHIN_TEST_EXE = "$env:RUNNER_TEMP\bg\xhingoampp.exe"
           go test ./internal/instance -run 'TestCreateTaskInteractive|TestNormalizeFolderAndQuote' -count=1 -v
           $code = $LASTEXITCODE
-          net user xhintask /delete | Out-Null
+          Remove-LocalUser xhintask
           exit $code
 
       - uses: actions/upload-artifact@v7
