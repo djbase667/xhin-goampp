@@ -2,7 +2,11 @@
 
 package core
 
-import "goampp/internal/packages"
+import (
+	"sync/atomic"
+
+	"goampp/internal/packages"
+)
 
 // UIHooks is what the application core needs from a front end. The GUI fills
 // it in at start-up; with no front end attached every hook is a no-op, so the
@@ -71,3 +75,13 @@ func uiUpdateApplyDone() {
 		UiDo(UI.UpdateApplyDone)
 	}
 }
+
+var restarting atomic.Bool
+
+// SetRestarting marks that the process quits only to start again (a
+// self-update or the software renderer), so it hands nothing back to the
+// background instance.
+func SetRestarting() { restarting.Store(true) }
+
+// Restarting reports SetRestarting.
+func Restarting() bool { return restarting.Load() }

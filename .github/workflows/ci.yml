@@ -49,6 +49,29 @@ jobs:
           Write-Host "reported: '$out'"
           if ($out -ne 'Xhin GoAmpp v9.8.7') { Write-Error "unexpected --version output"; exit 1 }
 
+      # Without a desktop (Task Scheduler, nobody signed in) the app must run
+      # in the background: start it, check it runs and holds the lock, make
+      # sure a second copy steps aside, then ask it to stop as a window would.
+      - name: Background mode
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "bg"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item "$env:RUNNER_TEMP/xhingoampp.exe" $dir
+          $p = Start-Process "$dir/xhingoampp.exe" -ArgumentList '--background' -PassThru
+          Start-Sleep 10
+          $p.Refresh()
+          if ($p.HasExited) { Get-Content "$dir/logs/xhingoampp.log" -ErrorAction SilentlyContinue; Write-Error ("exited early: 0x{0:X8}" -f $p.ExitCode); exit 1 }
+          $second = Start-Process "$dir/xhingoampp.exe" -ArgumentList '--background' -PassThru
+          if (-not $second.WaitForExit(20000)) { Write-Error "second copy did not step aside"; exit 1 }
+          Set-Content "$dir/xhingoampp.stop" "ci"
+          if (-not $p.WaitForExit(30000)) { Write-Error "background instance ignored the stop request"; exit 1 }
+          $log = Get-Content "$dir/logs/xhingoampp.log" -Raw
+          Write-Host $log
+          foreach ($want in 'background mode', 'running in the background without a window', 'background start skipped', 'a window takes over') {
+            if ($log -notmatch [regex]::Escape($want)) { Write-Error "log misses '$want'"; exit 1 }
+          }
+
       # The runners have no GPU, like a Hyper-V VM: build the Mesa bundle the
       # release ships and check that it gives the GUI OpenGL 2.1 here.
       - name: Mesa software renderer

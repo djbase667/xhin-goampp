@@ -7,6 +7,7 @@ import (
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 
 	"goampp/internal/core"
@@ -26,13 +27,24 @@ func buildStartupPage() (fyne.CanvasObject, fyne.CanvasObject) {
 	})
 	winCard := newTitledCard("Windows", "", nil, startupUI.windows)
 
+	openLog := widget.NewButtonWithIcon("Open log file", theme.DocumentIcon(), func() {
+		if p := core.LogFilePath(); p != "" {
+			core.OpenPath(p)
+		}
+	})
+	bgCard := newTitledCard("Without signing in (servers)",
+		"Xhin GoAmpp can run without a window, for example from a Task Scheduler task \"At system startup\" with \"Run whether user is logged on or not\" and the action C:\\xhingoampp\\xhingoampp.exe --background. "+
+			"It then starts the ticked services and runs the schedule, backups, update check and e-mails. Opening the window asks to take over; quitting the window starts the task again. "+
+			"Without a desktop the background mode is chosen automatically. Everything is logged to logs\\xhingoampp.log.",
+		nil, container.NewHBox(openLog))
+
 	startupUI.list = container.NewGridWrap(fyne.NewSize(300, 56))
 	svcCard := newTitledCard("Services started by Xhin GoAmpp",
 		"Ticked services start every time Xhin GoAmpp opens. Only installed services are listed.",
 		nil, container.NewVScroll(startupUI.list))
 
 	refreshStartupPage()
-	return nil, container.NewBorder(container.NewVBox(winCard, vSpace(8)), nil, nil, nil, svcCard)
+	return nil, container.NewBorder(container.NewVBox(winCard, vSpace(8), bgCard, vSpace(8)), nil, nil, nil, svcCard)
 }
 
 func refreshStartupPage() {

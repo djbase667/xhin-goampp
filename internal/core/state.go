@@ -165,6 +165,7 @@ func (a *State) AppendLog(line string) {
 	}
 	notify := a.OnLog
 	a.LogMu.Unlock()
+	writeLogFile(entry)
 
 	if notify != nil {
 		notify()
