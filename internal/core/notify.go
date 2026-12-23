@@ -31,6 +31,7 @@ type NotifyEvent struct {
 
 // NotifyEvents lists the notifications, in the order the page shows them.
 var NotifyEvents = []NotifyEvent{
+	{"app_update", "A new Xhin GoAmpp version is available (daily check)", true},
 	{"updates", "New versions found by the automatic update check", true},
 	{"app_updated", "Xhin GoAmpp updated itself", true},
 	{"backup_failed", "A MySQL backup failed", true},

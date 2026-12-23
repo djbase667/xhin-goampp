@@ -64,13 +64,40 @@ jobs:
           if ($p.HasExited) { Get-Content "$dir/logs/xhingoampp.log" -ErrorAction SilentlyContinue; Write-Error ("exited early: 0x{0:X8}" -f $p.ExitCode); exit 1 }
           $second = Start-Process "$dir/xhingoampp.exe" -ArgumentList '--background' -PassThru
           if (-not $second.WaitForExit(20000)) { Write-Error "second copy did not step aside"; exit 1 }
+          # A window takes over: ask the background instance to stop, then
+          # hold the lock the way a window would.
           Set-Content "$dir/xhingoampp.stop" "ci"
           if (-not $p.WaitForExit(30000)) { Write-Error "background instance ignored the stop request"; exit 1 }
+          $fs = $null
+          for ($i = 0; $i -lt 60 -and -not $fs; $i++) {
+            try {
+              $f = [System.IO.File]::Open("$dir/xhingoampp.lock", 'OpenOrCreate', 'ReadWrite', 'ReadWrite, Delete')
+              $f.Lock(0, 1); $fs = $f
+            } catch { if ($f) { $f.Dispose() }; Start-Sleep -Milliseconds 500 }
+          }
+          if (-not $fs) { Write-Error "could not take the lock like a window"; exit 1 }
+          Remove-Item "$dir/xhingoampp.stop" -ErrorAction SilentlyContinue
+          '{"pid":1,"mode":"window","user":"ci"}' | Set-Content "$dir/xhingoampp.owner"
+          Start-Sleep 8
+          $waiterPid = [int](Get-Content "$dir/xhingoampp.waiter" -ErrorAction SilentlyContinue)
+          if (-not $waiterPid -or -not (Get-Process -Id $waiterPid -ErrorAction SilentlyContinue)) { Write-Error "no background process waits to resume"; exit 1 }
+          # The window goes away (quit or sign-out): the waiter must resume.
+          $fs.Dispose()
+          $resumed = $false
+          for ($i = 0; $i -lt 30 -and -not $resumed; $i++) {
+            Start-Sleep 1
+            $resumed = (Get-Content "$dir/logs/xhingoampp.log" -Raw) -match 'background resumes'
+          }
+          Start-Sleep 3
           $log = Get-Content "$dir/logs/xhingoampp.log" -Raw
           Write-Host $log
-          foreach ($want in 'background mode', 'running in the background without a window', 'background start skipped', 'a window takes over') {
+          Get-Process xhingoampp -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir*" } | Stop-Process -Force
+          if (-not $resumed) { Write-Error "background did not resume after the window was gone"; exit 1 }
+          foreach ($want in 'background mode', 'running in the background without a window', 'background start skipped',
+                            'a window takes over', 'waits until the window is gone', 'the window is gone: background resumes') {
             if ($log -notmatch [regex]::Escape($want)) { Write-Error "log misses '$want'"; exit 1 }
           }
+          if (([regex]::Matches($log, 'running in the background without a window')).Count -lt 2) { Write-Error "resumed instance did not start"; exit 1 }
 
       # The runners have no GPU, like a Hyper-V VM: build the Mesa bundle the
       # release ships and check that it gives the GUI OpenGL 2.1 here.

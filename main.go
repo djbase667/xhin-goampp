@@ -67,6 +67,7 @@ func main() {
 		core.App.AppendLog("log file: " + err.Error())
 	}
 	core.CleanupAfterSelfUpdate()
+	core.SyncInstalledVersion(exeDir)
 	for _, a := range os.Args[1:] {
 		if from, ok := strings.CutPrefix(a, core.UpdatedFromFlag); ok {
 			core.App.AppendLog(fmt.Sprintf("[self-update] updated from %s to %s", from, core.Version))
@@ -110,9 +111,13 @@ func main() {
 	// it is only restarting (self-update, software renderer).
 	if !core.Restarting() && instance.TookOver(exeDir) {
 		lock.Release()
-		core.App.AppendLog("handing back to the background instance")
-		if err := instance.StartBackgroundTask(exePath, core.App.AppendLog); err != nil {
-			core.App.AppendLog("background task: " + err.Error())
+		if instance.WaiterAlive(exeDir) {
+			core.App.AppendLog("handing back: the waiting background instance takes over")
+		} else {
+			core.App.AppendLog("handing back: starting the background task")
+			if err := instance.StartBackgroundTask(exePath, core.App.AppendLog); err != nil {
+				core.App.AppendLog("background task: " + err.Error())
+			}
 		}
 	}
 }
@@ -135,6 +140,11 @@ func acquireOwnership(exeDir string) *instance.Lock {
 	if background {
 		mode = instance.ModeBackground
 	}
+	// A background instance that handed over waits here until the window
+	// is gone (quit, signed out, crashed), then resumes by itself.
+	if background && hasArg(waitFreeFlag) {
+		return waitToResume(exeDir)
+	}
 	// After a restart the previous process may still be exiting.
 	if hasArg("--restarted") || hasArgPrefix(core.UpdatedFromFlag) {
 		if l, err := instance.WaitAcquire(exeDir, mode, 60*time.Second); err == nil {
@@ -154,37 +164,31 @@ func acquireOwnership(exeDir string) *instance.Lock {
 		// A window or another background instance already manages it.
 		writeEarlyLog(exeDir, fmt.Sprintf("background start skipped: already managed by %s (pid %d, %s)", owner.Mode, owner.PID, owner.User))
 		return nil
+	case owner.Mode == instance.ModeBackground && strings.EqualFold(owner.User, instance.CurrentUser()):
+		// Same account (also the tray start at sign-in): take over without
+		// asking. The background instance waits and resumes when this
+		// window is gone.
+		writeEarlyLog(exeDir, fmt.Sprintf("taking over from the background instance (pid %d)", owner.PID))
+		return takeOver(exeDir, mode)
 	case owner.Mode == instance.ModeBackground && core.HasTrayFlag():
-		// Signing in starts the tray copy; the background one keeps working.
-		writeEarlyLog(exeDir, "tray start skipped: Xhin GoAmpp runs in the background")
+		// Another account signed in: leave the background instance alone.
+		writeEarlyLog(exeDir, "tray start skipped: Xhin GoAmpp runs in the background as "+owner.User)
 		return nil
 	case owner.Mode == instance.ModeBackground:
 		since := ""
 		if !owner.Started.IsZero() {
 			since = " since " + owner.Started.Format("Mon 2 Jan 15:04")
 		}
-		answer := msgBox(fmt.Sprintf("Xhin GoAmpp is running in the background%s (as %s, without a window). "+
+		answer := msgBox(fmt.Sprintf("Xhin GoAmpp is running in the background%s as %s, without a window. "+
 			"It runs the services and the schedules.\r\n\r\n"+
-			"Take over here? The background instance stops its services and exits; this window then manages "+
-			"everything. When you quit this window, the background task is started again.\r\n\r\n"+
-			"Yes = take over     No = leave it running", since, owner.User),
+			"Take over here, as %s? The background instance stops its services and waits; this window then "+
+			"manages everything. When you quit or sign out, the background instance takes over again.\r\n\r\n"+
+			"Yes = take over     No = leave it running", since, owner.User, instance.CurrentUser()),
 			mbIconQuestion|windows.MB_YESNO)
 		if answer != 6 { // IDYES
 			return nil
 		}
-		if err := instance.RequestStop(exeDir); err != nil {
-			die("cannot ask the background instance to stop: " + err.Error())
-		}
-		l, err := instance.WaitAcquire(exeDir, mode, 90*time.Second)
-		if err != nil {
-			instance.ClearStop(exeDir)
-			msgBox("The background instance did not stop within 90 seconds. Try again, or end it in Task Scheduler.",
-				windows.MB_ICONWARNING|windows.MB_OK)
-			return nil
-		}
-		instance.ClearStop(exeDir)
-		instance.MarkTakeover(exeDir)
-		return l
+		return takeOver(exeDir, mode)
 	default:
 		who := owner.User
 		if owner.PID != 0 {
@@ -213,8 +217,70 @@ func runBackground(exeDir string) {
 	for !instance.StopRequested(exeDir) {
 		time.Sleep(2 * time.Second)
 	}
-	core.App.AppendLog("a window takes over: stopping the services and exiting")
+	core.App.AppendLog("a window takes over")
+	for i := 0; i < 150 && core.MySQLBackupRunning(); i++ {
+		if i == 0 {
+			core.App.AppendLog("waiting for the running MySQL backup to finish")
+		}
+		time.Sleep(2 * time.Second)
+	}
+	core.App.AppendLog("stopping the services and waiting until the window is gone")
 	core.StopAllServices()
+	if err := startWaiter(); err != nil {
+		core.App.AppendLog("cannot start the waiting background process: " + err.Error() +
+			"; the background task starts again when the window quits")
+	}
+}
+
+const waitFreeFlag = "--wait-free"
+
+// startWaiter starts a fresh background process that waits for the window
+// to go away. It is a new process, so it holds no schedules while it waits
+// and reads the settings the window saved when it resumes.
+func startWaiter() error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	cmd := exec.Command(exe, "--background", waitFreeFlag)
+	cmd.Dir = filepath.Dir(exe)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+	return cmd.Start()
+}
+
+// waitToResume waits for the window that took over to be gone, then takes
+// ownership back. It gives up when another background instance resumed
+// first (for example the scheduled task).
+func waitToResume(exeDir string) *instance.Lock {
+	instance.MarkWaiter(exeDir)
+	defer instance.ClearWaiter(exeDir)
+	writeEarlyLog(exeDir, fmt.Sprintf("background (pid %d) waits until the window is gone", os.Getpid()))
+
+	// The window takes the lock a moment after the old background process
+	// exits; do not grab it in between.
+	deadline := time.Now().Add(2 * time.Minute)
+	for time.Now().Before(deadline) {
+		if busy, owner := instance.Peek(exeDir); busy && owner.Mode == instance.ModeWindow {
+			break
+		}
+		time.Sleep(time.Second)
+	}
+	for {
+		l, owner, err := instance.Acquire(exeDir, instance.ModeBackground)
+		if err == nil {
+			writeEarlyLog(exeDir, "the window is gone: background resumes")
+			return l
+		}
+		if !errors.Is(err, instance.ErrBusy) {
+			writeEarlyLog(exeDir, "background waiter: "+err.Error())
+			return nil
+		}
+		if owner.Mode == instance.ModeBackground {
+			writeEarlyLog(exeDir, fmt.Sprintf("background waiter steps aside: background pid %d resumed first", owner.PID))
+			return nil
+		}
+		time.Sleep(3 * time.Second)
+	}
 }
 
 // writeEarlyLog notes something before core.Init, straight into the log file.

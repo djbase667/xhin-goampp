@@ -17,6 +17,8 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"time"
 	"unsafe"
 
@@ -31,6 +33,7 @@ const (
 	ownerName    = "xhingoampp.owner"
 	stopName     = "xhingoampp.stop"
 	takeoverName = "xhingoampp.takeover"
+	waiterName   = "xhingoampp.waiter"
 )
 
 // Owner describes the process that holds the lock.
@@ -152,6 +155,9 @@ func TookOver(baseDir string) bool {
 	return true
 }
 
+// CurrentUser is DOMAIN\\user of this process.
+func CurrentUser() string { return currentUser() }
+
 func currentUser() string {
 	u := os.Getenv("USERNAME")
 	if d := os.Getenv("USERDOMAIN"); d != "" && u != "" {
@@ -207,4 +213,53 @@ func Interactive() bool {
 		return false
 	}
 	return true
+}
+
+// Peek reports whether another process owns baseDir, and who, without
+// keeping the lock: when it is free, it is taken and given back at once.
+func Peek(baseDir string) (busy bool, owner Owner) {
+	l, o, err := Acquire(baseDir, "peek")
+	if err == nil {
+		l.Release()
+		return false, Owner{}
+	}
+	return errors.Is(err, ErrBusy), o
+}
+
+// MarkWaiter records the pid of the background process waiting to resume.
+func MarkWaiter(baseDir string) {
+	_ = os.WriteFile(filepath.Join(baseDir, waiterName), []byte(strconv.Itoa(os.Getpid())), 0o644)
+}
+
+// ClearWaiter removes the mark when it is this process's.
+func ClearWaiter(baseDir string) {
+	p := filepath.Join(baseDir, waiterName)
+	if data, err := os.ReadFile(p); err == nil && strings.TrimSpace(string(data)) == strconv.Itoa(os.Getpid()) {
+		_ = os.Remove(p)
+	}
+}
+
+// WaiterAlive reports whether a background process waits to resume.
+func WaiterAlive(baseDir string) bool {
+	data, err := os.ReadFile(filepath.Join(baseDir, waiterName))
+	if err != nil {
+		return false
+	}
+	pid, err := strconv.Atoi(strings.TrimSpace(string(data)))
+	if err != nil || pid <= 0 {
+		return false
+	}
+	return processAlive(uint32(pid))
+}
+
+func processAlive(pid uint32) bool {
+	h, err := windows.OpenProcess(windows.SYNCHRONIZE|windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+	if err != nil {
+		// Another account's or an elevated process cannot be opened, but
+		// it exists; a pid that is gone gives ERROR_INVALID_PARAMETER.
+		return errors.Is(err, windows.ERROR_ACCESS_DENIED)
+	}
+	defer windows.CloseHandle(h)
+	ev, _ := windows.WaitForSingleObject(h, 0)
+	return ev == 0x102 // WAIT_TIMEOUT: still running
 }

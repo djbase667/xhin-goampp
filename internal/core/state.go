@@ -111,6 +111,7 @@ func AutoStartServices() {
 	StartStackScheduler()
 	StartMySQLBackupScheduler()
 	StartUpdateCheckScheduler()
+	StartAppUpdateWatcher()
 }
 
 // buildManagedServices wraps each configured service, reusing the live

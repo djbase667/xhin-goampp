@@ -23,6 +23,7 @@ var updUI struct {
 	check    *widget.Button
 	update   *widget.Button
 	notes    *widget.Hyperlink
+	appDaily *widget.Check
 
 	enabled *widget.Check
 	freq    *widget.RadioGroup
@@ -45,9 +46,17 @@ func buildUpdatesPage() (fyne.CanvasObject, fyne.CanvasObject) {
 	updUI.update.Disable()
 	page, _ := url.Parse(core.AppReleasesPage())
 	updUI.notes = widget.NewHyperlink("Release notes", page)
+	updUI.appDaily = widget.NewCheck("Check every day for a new Xhin GoAmpp (and e-mail it once)", func(on bool) {
+		if updUI.loading {
+			return
+		}
+		if err := core.SetAppDailyCheck(on); err != nil {
+			updUI.appState.SetText("Not saved: " + err.Error())
+		}
+	})
 	appCard := newTitledCard("Xhin GoAmpp",
 		"Updating downloads the new version from GitHub, checks it, stops the running services, replaces Xhin GoAmpp and restarts it. Your settings and data stay.",
-		nil, container.NewVBox(updUI.appState, container.NewHBox(updUI.check, updUI.update, updUI.notes)))
+		nil, container.NewVBox(updUI.appState, container.NewHBox(updUI.check, updUI.update, updUI.notes), updUI.appDaily))
 
 	// Automatic check
 	save := func() { saveUpdateCheck() }
@@ -91,6 +100,7 @@ func refreshUpdatesPage() {
 	}
 	u := core.UpdateCheckSettings()
 	updUI.loading = true
+	updUI.appDaily.SetChecked(core.AppDailyCheckEnabled(u))
 	updUI.enabled.SetChecked(core.UpdateCheckEnabled(u))
 	if u.Frequency == "daily" {
 		updUI.freq.SetSelected("Daily")
