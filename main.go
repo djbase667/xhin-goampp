@@ -339,3 +339,23 @@ const (
 	mbIconQuestion    = 0x20
 	mbIconInformation = 0x40
 )
+
+// takeOver asks the background instance to hand over and waits for its
+// lock. It may first finish a running MySQL backup, hence the long wait.
+func takeOver(exeDir, mode string) *instance.Lock {
+	if err := instance.RequestStop(exeDir); err != nil {
+		die("cannot ask the background instance to stop: " + err.Error())
+	}
+	l, err := instance.WaitAcquire(exeDir, mode, 6*time.Minute)
+	instance.ClearStop(exeDir)
+	if err != nil {
+		writeEarlyLog(exeDir, "take over failed: the background instance did not hand over")
+		if !core.HasTrayFlag() {
+			msgBox("The background instance did not hand over within 6 minutes. Try again, or end it in Task Scheduler.",
+				windows.MB_ICONWARNING|windows.MB_OK)
+		}
+		return nil
+	}
+	instance.MarkTakeover(exeDir)
+	return l
+}
