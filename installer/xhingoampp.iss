@@ -71,12 +71,6 @@ Name: "{group}\Xhin GoAmpp"; Filename: "{app}\xhingoampp.exe"
 Name: "{group}\{cm:UninstallProgram,Xhin GoAmpp}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Xhin GoAmpp"; Filename: "{app}\xhingoampp.exe"; Tasks: desktopicon
 
-[Registry]
-; Xhin GoAmpp runs without administrator rights; let it correct the version
-; shown in the list of installed programs after a self-update. Only this
-; program's own uninstall key is opened up.
-Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\{{5C4CFAD2-04E7-4C51-B90B-2A5F321D91DA}_is1"; ValueType: none; Permissions: users-modify
-
 [Run]
 ; runasoriginaluser: don't leave the panel running elevated after setup.
 Filename: "{app}\xhingoampp.exe"; Description: "{cm:LaunchProgram,Xhin GoAmpp}"; Flags: nowait postinstall skipifsilent runasoriginaluser
