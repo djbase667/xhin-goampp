@@ -23,6 +23,8 @@ A native desktop web-stack control panel written in Go. On Windows, GoAMPP ships
 - **Updates keep your configuration** — Apache and Nginx keep their whole `conf` folder (own certificates included), PHP its `php.ini`, MySQL its `my.ini`; the previous files and the clean defaults of the new version are saved side by side in `backups\updates\<package>\` with a README listing what differs
 - **Works in virtual machines** — on a PC without OpenGL 2.1 (such as a Hyper-V VM without 3D acceleration) Xhin GoAmpp explains the problem and offers to set up Mesa's software renderer next to `xhingoampp.exe`, so the window opens anyway
 - **Updates itself** — the Updates page checks GitHub for a new Xhin GoAmpp, verifies the download (SHA-256), stops the services, replaces the program and restarts it; no administrator rights needed
+- **Self-update** — Update now on the Updates page; an installed copy runs the new setup after a Windows UAC prompt, so the version in *Installed apps* is updated too; a portable copy swaps its exe
+- **Daily check for a new Xhin GoAmpp** — on by default (Updates page); one e-mail per new version
 - **Automatic update check** — weekly on Thursday at 22:00 by default (daily or weekly, any time): looks for new versions of every installed package and of Xhin GoAmpp
 - **E-mail notifications** — through your own mail server (STARTTLS or SSL/TLS, Microsoft 365 included); choose what to receive: updates found, self-update done, MySQL backup failed or succeeded, schedule start/stop. The password is encrypted with Windows DPAPI
 - **Runs without signing in** — started by Task Scheduler (`xhingoampp.exe --background`, or automatically when there is no desktop) it manages the services and schedules without a window; opening the window asks to take over and quitting hands back. Everything is logged to `logs\xhingoampp.log`
@@ -95,7 +97,7 @@ Xhin GoAmpp can manage the stack on a server where nobody is signed in:
 
 In the background Xhin GoAmpp starts the services ticked on the Startup page and runs the schedule, MySQL backups, update check and e-mail notifications. It has no window; follow it in `C:\xhingoampp\logs\xhingoampp.log`. Without a desktop it picks background mode by itself, even without `--background`.
 
-Opening the window while it runs in the background asks to **take over**: the background instance stops its services and exits, and the window manages everything. When you quit the window, the scheduled task is started again. Only one Xhin GoAmpp process manages an installation at a time, so services are never stopped by a second copy and backups never run twice.
+**Signing in while it runs in the background:** the window simply takes over, without a question when it is the same user. The tray icon appears and everything carries on with the same settings, schedule and backups (a running backup is finished first). The background copy waits instead of exiting; when you quit the window or sign out, it resumes by itself within seconds. Another user is asked before taking over. Only one Xhin GoAmpp process manages an installation at a time, so services are never stopped by a second copy and backups never run twice.
 
 ## Install on Linux
 
