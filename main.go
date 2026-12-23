@@ -160,8 +160,13 @@ func acquireOwnership(exeDir string) *instance.Lock {
 		return nil
 	}
 	switch {
+	case background && owner.Mode == instance.ModeWindow && !instance.WaiterAlive(exeDir):
+		// The startup task while a window is open (started by hand, or just
+		// created on the Startup page): wait and take over when it is gone.
+		writeEarlyLog(exeDir, fmt.Sprintf("background start: the window (pid %d, %s) manages it for now", owner.PID, owner.User))
+		return waitToResume(exeDir)
 	case background:
-		// A window or another background instance already manages it.
+		// Another background instance (or waiter) already handles it.
 		writeEarlyLog(exeDir, fmt.Sprintf("background start skipped: already managed by %s (pid %d, %s)", owner.Mode, owner.PID, owner.User))
 		return nil
 	case owner.Mode == instance.ModeBackground && strings.EqualFold(owner.User, instance.CurrentUser()):

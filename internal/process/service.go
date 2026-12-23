@@ -292,6 +292,17 @@ func (s *Service) Stop() error {
 		}
 	}
 
+	if s.isMariaDB() {
+		gone := func() bool {
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			return s.cmd != cmd
+		}
+		if s.stopMariaDBCleanly(pid, gone) {
+			return nil
+		}
+	}
+
 	s.log("stopping (pid %d)...", pid)
 
 	kill := exec.Command("taskkill", "/F", "/T", "/PID", fmt.Sprint(pid))

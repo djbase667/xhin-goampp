@@ -33,10 +33,9 @@ func buildStartupPage() (fyne.CanvasObject, fyne.CanvasObject) {
 		}
 	})
 	bgCard := newTitledCard("Without signing in (servers)",
-		"Xhin GoAmpp can run without a window, for example from a Task Scheduler task \"At system startup\" with \"Run whether user is logged on or not\" and the action C:\\xhingoampp\\xhingoampp.exe --background. "+
-			"It then starts the ticked services and runs the schedule, backups, update check and e-mails. Opening the window asks to take over; quitting the window starts the task again. "+
-			"Without a desktop the background mode is chosen automatically. Everything is logged to logs\\xhingoampp.log.",
-		nil, container.NewHBox(openLog))
+		"A startup task runs Xhin GoAmpp without a window from Windows startup: it starts the ticked services and runs the schedule, backups, update check and e-mails. "+
+			"When you sign in, this window takes over; when you quit or sign out, the background copy carries on. Everything is logged to logs\\xhingoampp.log.",
+		nil, container.NewVBox(buildTaskControls(), container.NewHBox(openLog)))
 
 	startupUI.list = container.NewGridWrap(fyne.NewSize(300, 56))
 	svcCard := newTitledCard("Services started by Xhin GoAmpp",

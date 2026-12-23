@@ -98,6 +98,50 @@ jobs:
             if ($log -notmatch [regex]::Escape($want)) { Write-Error "log misses '$want'"; exit 1 }
           }
           if (([regex]::Matches($log, 'running in the background without a window')).Count -lt 2) { Write-Error "resumed instance did not start"; exit 1 }
+          # The startup task started while a window is open waits for it.
+          Remove-Item "$dir/xhingoampp.waiter" -ErrorAction SilentlyContinue
+          $f = [System.IO.File]::Open("$dir/xhingoampp.lock", 'OpenOrCreate', 'ReadWrite', 'ReadWrite, Delete'); $f.Lock(0, 1)
+          '{"pid":1,"mode":"window","user":"ci"}' | Set-Content "$dir/xhingoampp.owner"
+          $task = Start-Process "$dir/xhingoampp.exe" -ArgumentList '--background' -PassThru
+          Start-Sleep 6
+          $task.Refresh()
+          $log = Get-Content "$dir/logs/xhingoampp.log" -Raw
+          $f.Dispose()
+          Start-Sleep 5
+          Get-Process xhingoampp -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir*" } | Stop-Process -Force
+          if ($task.HasExited -or $log -notmatch 'manages it for now') { Write-Error "the startup task did not wait for the window"; exit 1 }
+
+      - name: MariaDB clean shutdown
+        shell: pwsh
+        run: |
+          $zip = "$env:RUNNER_TEMP/mariadb.zip"
+          Invoke-WebRequest https://archive.mariadb.org/mariadb-11.4.10/winx64-packages/mariadb-11.4.10-winx64.zip -OutFile $zip
+          Expand-Archive $zip "$env:RUNNER_TEMP/mdb"
+          $dir = "$env:RUNNER_TEMP/mdb/mariadb-11.4.10-winx64"
+          & "$dir/bin/mariadb-install-db.exe" "--datadir=$dir/data" | Out-Null
+          $env:XHIN_TEST_MARIADB = $dir
+          go test ./internal/process -run TestMariaDBCleanShutdown -count=1 -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Startup task from the Startup page
+        shell: pwsh
+        run: |
+          $pw = 'Xg!' + [guid]::NewGuid().ToString('N').Substring(0, 16)
+          net user xhintask $pw /add | Out-Null
+          $env:XHIN_TEST_TASK_USER = "$env:COMPUTERNAME\xhintask"
+          $env:XHIN_TEST_TASK_PASS = $pw
+          $env:XHIN_TEST_EXE = "$env:RUNNER_TEMP\bg\xhingoampp.exe"
+          go test ./internal/instance -run 'TestCreateTaskInteractive|TestNormalizeFolderAndQuote' -count=1 -v
+          $code = $LASTEXITCODE
+          net user xhintask /delete | Out-Null
+          exit $code
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: credential-prompt
+          path: ${{ runner.temp }}/credential-prompt.png
+          if-no-files-found: ignore
 
       # The runners have no GPU, like a Hyper-V VM: build the Mesa bundle the
       # release ships and check that it gives the GUI OpenGL 2.1 here.
