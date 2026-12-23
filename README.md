@@ -83,6 +83,20 @@ Installs to **`C:\goampp`** — the short path matches the XAMPP / Laragon conve
 
 A portable `goampp-vX.Y.Z-windows-amd64.zip` is published next to the installer.
 
+## Run without signing in (Windows server)
+
+Xhin GoAmpp can manage the stack on a server where nobody is signed in:
+
+1. Open **Task Scheduler** → *Create Task…*
+2. *General*: choose the account, tick **Run whether user is logged on or not**.
+3. *Triggers*: **At startup**.
+4. *Actions*: start `C:\xhingoampp\xhingoampp.exe` with the argument `--background`.
+5. *Settings*: untick *Stop the task if it runs longer than…*.
+
+In the background Xhin GoAmpp starts the services ticked on the Startup page and runs the schedule, MySQL backups, update check and e-mail notifications. It has no window; follow it in `C:\xhingoampp\logs\xhingoampp.log`. Without a desktop it picks background mode by itself, even without `--background`.
+
+Opening the window while it runs in the background asks to **take over**: the background instance stops its services and exits, and the window manages everything. When you quit the window, the scheduled task is started again. Only one Xhin GoAmpp process manages an installation at a time, so services are never stopped by a second copy and backups never run twice.
+
 ## Install on Linux
 
 Choose the package matching your distribution from the [Releases page](https://github.com/flessan/goampp-linux/releases/latest). Published assets are direct downloads, not a `.zip` wrapper:
