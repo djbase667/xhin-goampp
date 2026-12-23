@@ -92,6 +92,7 @@ jobs:
           $log = Get-Content "$dir/logs/xhingoampp.log" -Raw
           Write-Host $log
           Get-Process xhingoampp -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir*" } | Stop-Process -Force
+          Start-Sleep 2
           if (-not $resumed) { Write-Error "background did not resume after the window was gone"; exit 1 }
           foreach ($want in 'background mode', 'running in the background without a window', 'background start skipped',
                             'a window takes over', 'waits until the window is gone', 'the window is gone: background resumes') {
@@ -109,7 +110,11 @@ jobs:
           $f.Dispose()
           Start-Sleep 5
           Get-Process xhingoampp -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir*" } | Stop-Process -Force
-          if ($task.HasExited -or $log -notmatch 'manages it for now') { Write-Error "the startup task did not wait for the window"; exit 1 }
+          if ($task.HasExited -or $log -notmatch 'manages it for now') {
+            Write-Host "exited: $($task.HasExited) code: $(if ($task.HasExited) { '0x{0:X8}' -f $task.ExitCode })"
+            Write-Host ($log -split "`n" | Select-Object -Last 8 | Out-String)
+            Write-Error "the startup task did not wait for the window"; exit 1
+          }
 
       - name: MariaDB clean shutdown
         shell: pwsh
