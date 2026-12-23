@@ -36,7 +36,8 @@ jobs:
           # The old version is still running while the setup runs.
           $old = Start-Process "$dir\xhingoampp.exe" -ArgumentList '--background' -PassThru
           Start-Sleep 6
-          $p = Start-Process dist/xhingoampp-setup-9.8.7.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$dir`"",'/RELAUNCH=1','/FROM=v9.8.6' -PassThru -Wait
+          $p = Start-Process dist/xhingoampp-setup-9.8.7.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$dir`"",'/RELAUNCH=1','/FROM=v9.8.6' -PassThru
+          if (-not $p.WaitForExit(300000)) { Write-Host 'RESULT: setup still running after 5 min' }
           Write-Host "RESULT: update setup exit $($p.ExitCode)"
           $old.Refresh(); Write-Host "RESULT: old process exited: $($old.HasExited)"
           Write-Host "RESULT: DisplayVersion $((Get-ItemProperty $key).DisplayVersion), DisplayName $((Get-ItemProperty $key).DisplayName)"
