@@ -46,6 +46,12 @@ func TestReleaseFromJSON(t *testing.T) {
 	if rel.Tag != "v1.1.0" || rel.ZipURL != "https://x/zip" || rel.Digest != "sha256:bb" || rel.Published.IsZero() {
 		t.Fatalf("release = %+v", rel)
 	}
+	if rel.SetupURL != "https://x/setup.exe" || rel.SetupDigest != "sha256:aa" || rel.SetupName != "xhingoampp-setup-1.1.0.exe" {
+		t.Fatalf("setup = %+v", rel)
+	}
+	if got := setupArgs(`C:\xhingoampp\`, "v1.0.2"); got != `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR="C:\xhingoampp" /RELAUNCH=1 /FROM=v1.0.2` {
+		t.Fatalf("setup args = %s", got)
+	}
 	if _, err := releaseFromJSON([]byte(`{"tag_name":"v1.1.0","assets":[]}`)); err == nil {
 		t.Fatal("release without the zip accepted")
 	}

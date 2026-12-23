@@ -199,6 +199,9 @@ func confirmAppUpdate() {
 	if running > 0 {
 		msg += fmt.Sprintf("The %d running service(s) are stopped first. ", running)
 	}
+	if core.AppUpdateUsesSetup(rel) {
+		msg += "Windows then asks for administrator confirmation (UAC), so the setup can also update the version in the list of installed programs. "
+	}
 	msg += "Xhin GoAmpp then restarts by itself; services set to start with Xhin GoAmpp start again."
 	dialog.ShowConfirm("Update Xhin GoAmpp", msg, func(ok bool) {
 		if !ok {
