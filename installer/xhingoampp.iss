@@ -38,7 +38,8 @@ UninstallDisplayIcon={app}\xhingoampp.exe
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
-CloseApplications=yes
+; force: an update started from Xhin GoAmpp may find it still exiting.
+CloseApplications=force
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -71,15 +72,12 @@ Name: "{group}\Xhin GoAmpp"; Filename: "{app}\xhingoampp.exe"
 Name: "{group}\{cm:UninstallProgram,Xhin GoAmpp}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Xhin GoAmpp"; Filename: "{app}\xhingoampp.exe"; Tasks: desktopicon
 
-[Registry]
-; Xhin GoAmpp runs without administrator rights; let it correct the version
-; shown in the list of installed programs after a self-update. Only this
-; program's own uninstall key is opened up.
-Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\{{5C4CFAD2-04E7-4C51-B90B-2A5F321D91DA}_is1"; ValueType: none; Permissions: users-modify
-
 [Run]
 ; runasoriginaluser: don't leave the panel running elevated after setup.
 Filename: "{app}\xhingoampp.exe"; Description: "{cm:LaunchProgram,Xhin GoAmpp}"; Flags: nowait postinstall skipifsilent runasoriginaluser
+; A self-update runs this setup silently with /RELAUNCH=1 /FROM=<old version>:
+; start Xhin GoAmpp again, as the signed-in user, not elevated.
+Filename: "{app}\xhingoampp.exe"; Parameters: "{code:RelaunchParams}"; Flags: nowait runasoriginaluser; Check: RelaunchRequested
 
 [UninstallDelete]
 ; Caches only. bin\, conf\ and www\ hold user data and are left in place.
@@ -96,3 +94,16 @@ Type: files; Name: "{app}\msvcp140.dll"
 ; Left behind by a self-update.
 Type: files; Name: "{app}\xhingoampp.exe.old"
 Type: files; Name: "{app}\xhingoampp.exe.new"
+
+[Code]
+function RelaunchRequested: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:relaunch|0}') = '1');
+end;
+
+function RelaunchParams(Param: String): String;
+begin
+  Result := '';
+  if ExpandConstant('{param:from|}') <> '' then
+    Result := '--updated-from=' + ExpandConstant('{param:from|}');
+end;

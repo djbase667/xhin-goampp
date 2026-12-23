@@ -3,7 +3,7 @@ on:
   push:
     branches: ['diag/**']
 jobs:
-  installer:
+  setup-update:
     runs-on: windows-latest
     env:
       CGO_ENABLED: "1"
@@ -13,35 +13,35 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - name: Build exe and installer
+      - name: Build two versions with their setups
         shell: pwsh
         run: |
-          go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --manifest gui --icon assets/logo.png --product-name "Xhin GoAmpp" --original-filename xhingoampp.exe --product-version 9.8.7 --file-version 9.8.7
-          go build -ldflags="-H windowsgui -X goampp/internal/core.Version=v9.8.7" -o xhingoampp.exe .
-          if ($LASTEXITCODE -ne 0) { exit 1 }
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
-          & $iscc /Q "/DAppVersion=9.8.7" installer/xhingoampp.iss
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-      - name: Install silently and check the uninstall key
+          foreach ($v in '9.8.6', '9.8.7') {
+            go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --manifest gui --icon assets/logo.png --product-name "Xhin GoAmpp" --original-filename xhingoampp.exe --product-version $v --file-version $v
+            go build -ldflags="-H windowsgui -X goampp/internal/core.Version=v$v" -o xhingoampp.exe .
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            & $iscc /Q "/DAppVersion=$v" installer/xhingoampp.iss
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+          Get-ChildItem dist
+      - name: Install 9.8.6, then update to 9.8.7 the way Update now does
         shell: pwsh
         run: |
-          $setup = (Get-Item dist/xhingoampp-setup-*.exe).FullName
           $dir = "C:\xhintest"
-          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$dir" -PassThru -Wait
-          Write-Host "installer exit: $($p.ExitCode)"
           $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{5C4CFAD2-04E7-4C51-B90B-2A5F321D91DA}_is1'
-          Get-ItemProperty $key | Select-Object DisplayName, DisplayVersion, InstallLocation | Format-List | Out-String | Write-Host
-          $acl = Get-Acl $key
-          $acl.Access | Select-Object IdentityReference, RegistryRights, AccessControlType | Format-Table | Out-String | Write-Host
-          $users = $acl.Access | Where-Object { $_.IdentityReference -match 'Users$' -and $_.AccessControlType -eq 'Allow' -and ($_.RegistryRights -band [System.Security.AccessControl.RegistryRights]::SetValue) }
-          if ($users) { Write-Host "RESULT: Users may set values" } else { Write-Host "RESULT: Users may NOT set values" }
-          # Pretend an older version is shown, start the app in the background, see it corrected.
-          Set-ItemProperty $key DisplayVersion '9.0.0'
-          $app = Start-Process "$dir\xhingoampp.exe" -ArgumentList '--background' -PassThru
-          Start-Sleep 10
-          Set-Content "$dir\xhingoampp.stop" x
-          $app.WaitForExit(30000) | Out-Null
-          Get-Process xhingoampp -ErrorAction SilentlyContinue | Stop-Process -Force
-          Write-Host ("RESULT: DisplayVersion after start = " + (Get-ItemProperty $key).DisplayVersion)
-          Get-Content "$dir\logs\xhingoampp.log" | Select-String 'program list' | Out-String | Write-Host
+          $p = Start-Process dist/xhingoampp-setup-9.8.6.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$dir" -PassThru -Wait
+          Write-Host "RESULT: install 9.8.6 exit $($p.ExitCode), DisplayVersion $((Get-ItemProperty $key).DisplayVersion)"
+          # The old version is still running while the setup runs.
+          $old = Start-Process "$dir\xhingoampp.exe" -ArgumentList '--background' -PassThru
+          Start-Sleep 6
+          $p = Start-Process dist/xhingoampp-setup-9.8.7.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$dir`"",'/RELAUNCH=1','/FROM=v9.8.6' -PassThru -Wait
+          Write-Host "RESULT: update setup exit $($p.ExitCode)"
+          $old.Refresh(); Write-Host "RESULT: old process exited: $($old.HasExited)"
+          Write-Host "RESULT: DisplayVersion $((Get-ItemProperty $key).DisplayVersion), DisplayName $((Get-ItemProperty $key).DisplayName)"
+          Start-Sleep 12
+          $new = Get-Process xhingoampp -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir*" }
+          Write-Host "RESULT: relaunched processes: $(@($new).Count)"
+          Get-Content "$dir\logs\xhingoampp.log" | Select-String 'started \(|updated from|program list' | ForEach-Object { Write-Host "LOG: $_" }
+          $new | Stop-Process -Force

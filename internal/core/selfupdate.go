@@ -48,6 +48,10 @@ type AppRelease struct {
 	ZipName   string
 	ZipURL    string
 	Digest    string // "sha256:<hex>", when GitHub provides it
+	// The installer, used when Xhin GoAmpp was installed with it.
+	SetupName   string
+	SetupURL    string
+	SetupDigest string
 }
 
 var (
@@ -119,9 +123,13 @@ func releaseFromJSON(data []byte) (AppRelease, error) {
 	}
 	out := AppRelease{Tag: r.TagName, Page: r.HTMLURL, Published: r.PublishedAt}
 	want := "xhingoampp-" + r.TagName + "-windows-amd64.zip"
+	wantSetup := "xhingoampp-setup-" + strings.TrimPrefix(r.TagName, "v") + ".exe"
 	for _, a := range r.Assets {
-		if strings.EqualFold(a.Name, want) {
+		switch {
+		case strings.EqualFold(a.Name, want):
 			out.ZipName, out.ZipURL, out.Digest = a.Name, a.URL, a.Digest
+		case strings.EqualFold(a.Name, wantSetup):
+			out.SetupName, out.SetupURL, out.SetupDigest = a.Name, a.URL, a.Digest
 		}
 	}
 	if out.ZipURL == "" {
@@ -323,6 +331,9 @@ func ApplyAppUpdate(rel AppRelease) error {
 	}
 	appDir := filepath.Dir(exe)
 	log := func(s string) { App.AppendLog("[self-update] " + s) }
+	if rel.SetupURL != "" && InstalledWithSetup(appDir) {
+		return applyViaSetup(rel, appDir, log)
+	}
 
 	dlDir := filepath.Join(appDir, "downloads")
 	if err := os.MkdirAll(dlDir, 0o755); err != nil {
