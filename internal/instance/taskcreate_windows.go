@@ -51,7 +51,7 @@ var ErrCancelled = errors.New("cancelled; nothing was changed")
 
 // FindBackgroundTasks lists the tasks whose action runs exePath.
 func FindBackgroundTasks(exePath string) ([]TaskInfo, error) {
-	script := `$exe = $env:XHIN_EXE
+	script := psModulePrefix + `$exe = $env:XHIN_EXE
 $out = @(Get-ScheduledTask | Where-Object {
   $_.Actions | Where-Object { $_.Execute -and ($_.Execute.Trim('"') -ieq $exe) }
 } | ForEach-Object {
@@ -87,6 +87,10 @@ func NormalizeFolder(f string) string {
 	return `\` + f + `\`
 }
 
+// psModulePrefix makes Windows PowerShell load its own modules even when
+// started from PowerShell 7, whose module path it would otherwise inherit.
+const psModulePrefix = "$env:PSModulePath = \"$env:ProgramFiles\\WindowsPowerShell\\Modules;$env:SystemRoot\\system32\\WindowsPowerShell\\v1.0\\Modules\"\n"
+
 // psQuote makes a PowerShell single-quoted string.
 func psQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
 
@@ -103,7 +107,7 @@ func createTaskScript(o TaskOptions, exePath, resultFile string) string {
 		remove = fmt.Sprintf("Unregister-ScheduledTask -TaskPath %s -TaskName %s -Confirm:$false -ErrorAction SilentlyContinue\n  ",
 			psQuote(r.Path), psQuote(r.Name))
 	}
-	return fmt.Sprintf(`$ErrorActionPreference = 'Stop'
+	return psModulePrefix + fmt.Sprintf(`$ErrorActionPreference = 'Stop'
 $result = %[1]s
 function Done($ok, $msg) {
   ConvertTo-Json -InputObject @{ ok = $ok; message = [string]$msg } -Compress | Set-Content -LiteralPath $result -Encoding UTF8
@@ -125,7 +129,7 @@ try {
 }
 
 func removeTaskScript(t TaskInfo, resultFile string) string {
-	return fmt.Sprintf(`$ErrorActionPreference = 'Stop'
+	return psModulePrefix + fmt.Sprintf(`$ErrorActionPreference = 'Stop'
 try {
   Unregister-ScheduledTask -TaskPath %s -TaskName %s -Confirm:$false
   $r = @{ ok = $true; message = '' }

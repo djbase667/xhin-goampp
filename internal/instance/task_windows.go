@@ -14,7 +14,7 @@ import (
 // are matched on their action's program, not their name, so it works
 // whatever the task is called.
 func StartBackgroundTask(exePath string, log func(string)) error {
-	script := `$exe = $env:XHIN_EXE
+	script := psModulePrefix + `$exe = $env:XHIN_EXE
 $tasks = @(Get-ScheduledTask | Where-Object {
   $_.State -ne 'Disabled' -and ($_.Actions | Where-Object { $_.Execute -and ($_.Execute.Trim('"') -ieq $exe) })
 })
