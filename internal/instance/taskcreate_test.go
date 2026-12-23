@@ -53,12 +53,12 @@ $bmp.Save($env:XHIN_SHOT)
 $A = [System.Windows.Automation.AutomationElement]
 $wins = $A::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)
 foreach ($w in $wins) { 'window: ' + $w.Current.Name + ' [' + $w.Current.ClassName + ']' }
-$cond = New-Object System.Windows.Automation.PropertyCondition($A::IsPasswordProperty, $true)
-$pw = $null
-foreach ($w in $wins) { if (-not $pw) { $pw = $w.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond); if ($pw) { 'dialog: ' + $w.Current.Name } } }
-if (-not $pw) { 'no password field found'; exit }
-$pw.SetFocus()
-Start-Sleep -Milliseconds 500
+$dlg = $null
+foreach ($w in $wins) { if ($w.Current.Name -like 'Windows PowerShell credential request*') { $dlg = $w } }
+if (-not $dlg) { 'no credential dialog found'; exit }
+$dlg.SetFocus()
+Start-Sleep -Milliseconds 700
+# The user name is filled in, so the password field has the focus.
 [System.Windows.Forms.SendKeys]::SendWait($env:XHIN_TEST_TASK_PASS + '{ENTER}')
 'password typed'`
 		c := exec.Command("powershell.exe", "-NoProfile", "-Command", ps)
