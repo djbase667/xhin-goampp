@@ -22,6 +22,10 @@ A native desktop web-stack control panel written in Go. On Windows, GoAMPP ships
 - **Update checks** — installed packages are compared with the latest releases twice a day; update one or all from the Services page
 - **Updates keep your configuration** — Apache and Nginx keep their whole `conf` folder (own certificates included), PHP its `php.ini`, MySQL its `my.ini`; the previous files and the clean defaults of the new version are saved side by side in `backups\updates\<package>\` with a README listing what differs
 - **Works in virtual machines** — on a PC without OpenGL 2.1 (such as a Hyper-V VM without 3D acceleration) Xhin GoAmpp explains the problem and offers to set up Mesa's software renderer next to `xhingoampp.exe`, so the window opens anyway
+- **Updates itself** — the Updates page checks GitHub for a new Xhin GoAmpp, verifies the download (SHA-256), stops the services, replaces the program and restarts it; no administrator rights needed
+- **Automatic update check** — weekly on Thursday at 22:00 by default (daily or weekly, any time): looks for new versions of every installed package and of Xhin GoAmpp
+- **E-mail notifications** — through your own mail server (STARTTLS or SSL/TLS, Microsoft 365 included); choose what to receive: updates found, self-update done, MySQL backup failed or succeeded, schedule start/stop. The password is encrypted with Windows DPAPI
+- **Runs without signing in** — started by Task Scheduler (`xhingoampp.exe --background`, or automatically when there is no desktop) it manages the services and schedules without a window; opening the window asks to take over and quitting hands back. Everything is logged to `logs\xhingoampp.log`
 - **Fyne GUI** — compact list layout, light/dark theme that follows Windows, live activity log, per-package install progress
 - **System tray** with close-to-tray and launch-with-Windows
 - **Built-in config editor** (Ctrl+S to save), **"Add tools to PATH"**, **startup service selection**, **zombie process sweep** at launch
@@ -78,6 +82,20 @@ goampp-setup-X.Y.Z.exe
 Installs to **`C:\goampp`** — the short path matches the XAMPP / Laragon convention and dodges MAX_PATH issues that bite deeply-nested project paths on Windows. The installer needs admin once (writing to the system drive root), but grants `users-modify` on the install folder so goampp itself runs unelevated after install. Only the one-time install plus future hosts-file edits (for virtual hosts) hit UAC.
 
 A portable `goampp-vX.Y.Z-windows-amd64.zip` is published next to the installer.
+
+## Run without signing in (Windows server)
+
+Xhin GoAmpp can manage the stack on a server where nobody is signed in:
+
+1. Open **Task Scheduler** → *Create Task…*
+2. *General*: choose the account, tick **Run whether user is logged on or not**.
+3. *Triggers*: **At startup**.
+4. *Actions*: start `C:\xhingoampp\xhingoampp.exe` with the argument `--background`.
+5. *Settings*: untick *Stop the task if it runs longer than…*.
+
+In the background Xhin GoAmpp starts the services ticked on the Startup page and runs the schedule, MySQL backups, update check and e-mail notifications. It has no window; follow it in `C:\xhingoampp\logs\xhingoampp.log`. Without a desktop it picks background mode by itself, even without `--background`.
+
+Opening the window while it runs in the background asks to **take over**: the background instance stops its services and exits, and the window manages everything. When you quit the window, the scheduled task is started again. Only one Xhin GoAmpp process manages an installation at a time, so services are never stopped by a second copy and backups never run twice.
 
 ## Install on Linux
 

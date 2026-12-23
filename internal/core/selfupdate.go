@@ -369,6 +369,7 @@ func ApplyAppUpdate(rel AppRelease) error {
 	args = append(args, UpdatedFromFlag+Version)
 	cmd := exec.Command(exe, args...)
 	cmd.Dir = appDir
+	SetRestarting()
 	if err := cmd.Start(); err != nil {
 		// The new exe is in place; the user can start it by hand.
 		return fmt.Errorf("the update is installed, but starting it failed: %w; start Xhin GoAmpp again", err)

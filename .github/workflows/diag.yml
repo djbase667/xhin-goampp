@@ -2,11 +2,8 @@ name: Diag
 on:
   push:
     branches: ['diag/**']
-permissions:
-  contents: write
 jobs:
-  snapshots:
-    if: "!startsWith(github.event.head_commit.message, 'diag: page snapshots')"
+  installer:
     runs-on: windows-latest
     env:
       CGO_ENABLED: "1"
@@ -16,15 +13,35 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - name: Render pages
+      - name: Build exe and installer
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force snaps | Out-Null
-          $env:GOAMPP_SNAPSHOT = (Resolve-Path snaps).Path
-          go test ./internal/gui -run TestGUISnapshots -count=1
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f snaps/*.png
-          git commit -m "diag: page snapshots"
-          git push origin HEAD:${{ github.ref_name }}
+          go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --manifest gui --icon assets/logo.png --product-name "Xhin GoAmpp" --original-filename xhingoampp.exe --product-version 9.8.7 --file-version 9.8.7
+          go build -ldflags="-H windowsgui -X goampp/internal/core.Version=v9.8.7" -o xhingoampp.exe .
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /Q "/DAppVersion=9.8.7" installer/xhingoampp.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Install silently and check the uninstall key
+        shell: pwsh
+        run: |
+          $setup = (Get-Item dist/xhingoampp-setup-*.exe).FullName
+          $dir = "C:\xhintest"
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$dir" -PassThru -Wait
+          Write-Host "installer exit: $($p.ExitCode)"
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{5C4CFAD2-04E7-4C51-B90B-2A5F321D91DA}_is1'
+          Get-ItemProperty $key | Select-Object DisplayName, DisplayVersion, InstallLocation | Format-List | Out-String | Write-Host
+          $acl = Get-Acl $key
+          $acl.Access | Select-Object IdentityReference, RegistryRights, AccessControlType | Format-Table | Out-String | Write-Host
+          $users = $acl.Access | Where-Object { $_.IdentityReference -match 'Users$' -and $_.AccessControlType -eq 'Allow' -and ($_.RegistryRights -band [System.Security.AccessControl.RegistryRights]::SetValue) }
+          if ($users) { Write-Host "RESULT: Users may set values" } else { Write-Host "RESULT: Users may NOT set values" }
+          # Pretend an older version is shown, start the app in the background, see it corrected.
+          Set-ItemProperty $key DisplayVersion '9.0.0'
+          $app = Start-Process "$dir\xhingoampp.exe" -ArgumentList '--background' -PassThru
+          Start-Sleep 10
+          Set-Content "$dir\xhingoampp.stop" x
+          $app.WaitForExit(30000) | Out-Null
+          Get-Process xhingoampp -ErrorAction SilentlyContinue | Stop-Process -Force
+          Write-Host ("RESULT: DisplayVersion after start = " + (Get-ItemProperty $key).DisplayVersion)
+          Get-Content "$dir\logs\xhingoampp.log" | Select-String 'program list' | Out-String | Write-Host

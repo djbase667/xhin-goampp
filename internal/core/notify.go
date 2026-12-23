@@ -31,6 +31,7 @@ type NotifyEvent struct {
 
 // NotifyEvents lists the notifications, in the order the page shows them.
 var NotifyEvents = []NotifyEvent{
+	{"app_update", "A new Xhin GoAmpp version is available (daily check)", true},
 	{"updates", "New versions found by the automatic update check", true},
 	{"app_updated", "Xhin GoAmpp updated itself", true},
 	{"backup_failed", "A MySQL backup failed", true},
@@ -232,3 +233,40 @@ func unprotectString(enc string) (string, error) {
 
 // ParseRecipients splits and checks a comma-separated list of addresses.
 func ParseRecipients(s string) ([]string, error) { return parseRecipients(s) }
+
+// TestMailConnection checks the mail settings as entered on the page, saved
+// or not: connect, encrypt, log in and have the sender and recipients
+// accepted, without sending anything. newPassword nil uses the stored
+// password. The report lists every step, and the failing one last.
+func TestMailConnection(n config.Notifications, newPassword *string) (string, error) {
+	password := ""
+	if newPassword != nil {
+		password = *newPassword
+	} else {
+		notifyMu.Lock()
+		stored := App.Cfg.Settings.Notifications.Password
+		notifyMu.Unlock()
+		if stored != "" {
+			p, err := unprotectString(stored)
+			if err != nil {
+				return "FAILED: the stored password cannot be read on this Windows account; type it again", err
+			}
+			password = p
+		}
+	}
+	if n.Port == 0 {
+		n.Port = defaultMailPort(n.Security)
+	}
+	steps, err := testMailConnection(mailServerFrom(n, password), n.To)
+	lines := make([]string, 0, len(steps)+1)
+	for _, s := range steps {
+		lines = append(lines, "OK: "+s)
+	}
+	if err != nil {
+		lines = append(lines, "FAILED: "+err.Error())
+		App.AppendLog("[notify] connection test failed: " + err.Error())
+	} else {
+		App.AppendLog("[notify] connection test OK")
+	}
+	return strings.Join(lines, "\n"), err
+}

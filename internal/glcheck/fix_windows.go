@@ -126,9 +126,9 @@ func Restart() error {
 	if err != nil {
 		return err
 	}
-	var args []string
+	args := []string{"--restarted"}
 	for _, a := range os.Args[1:] {
-		if a != "--tray" {
+		if a != "--tray" && a != "--restarted" {
 			args = append(args, a)
 		}
 	}

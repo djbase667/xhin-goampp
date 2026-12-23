@@ -69,7 +69,8 @@ func parseRecipients(s string) ([]string, error) {
 	return out, nil
 }
 
-func (s mailServer) validate(to []string) error {
+// validateServer checks everything needed to connect and log in.
+func (s mailServer) validateServer() error {
 	switch {
 	case strings.TrimSpace(s.Host) == "":
 		return errors.New("enter the mail server")
@@ -77,8 +78,6 @@ func (s mailServer) validate(to []string) error {
 		return errors.New("enter a valid port")
 	case s.Security != mailSecurityStartTLS && s.Security != mailSecurityTLS && s.Security != mailSecurityNone:
 		return fmt.Errorf("unknown security %q", s.Security)
-	case len(to) == 0:
-		return errors.New("enter at least one recipient")
 	}
 	if _, err := mail.ParseAddress(s.From); err != nil {
 		return errors.New("enter a valid sender address")
@@ -86,11 +85,19 @@ func (s mailServer) validate(to []string) error {
 	return nil
 }
 
-// sendMail delivers one plain-text message to every recipient.
-func sendMail(s mailServer, to []string, subject, body string, now time.Time) error {
-	if err := s.validate(to); err != nil {
+func (s mailServer) validate(to []string) error {
+	if err := s.validateServer(); err != nil {
 		return err
 	}
+	if len(to) == 0 {
+		return errors.New("enter at least one recipient")
+	}
+	return nil
+}
+
+// openMailSession connects, encrypts and logs in, reporting each step that
+// succeeded. The caller closes the client.
+func openMailSession(s mailServer, report func(string)) (*smtp.Client, error) {
 	addr := net.JoinHostPort(s.Host, strconv.Itoa(s.Port))
 	tlsConf := &tls.Config{ServerName: s.Host, InsecureSkipVerify: s.SkipVerify, MinVersion: tls.VersionTLS12}
 	dialer := &net.Dialer{Timeout: mailTimeout}
@@ -103,53 +110,91 @@ func sendMail(s mailServer, to []string, subject, body string, now time.Time) er
 		conn, err = dialer.Dial("tcp", addr)
 	}
 	if err != nil {
-		return fmt.Errorf("connecting to %s: %w", addr, err)
+		return nil, fmt.Errorf("connecting to %s: %w", addr, err)
 	}
+	report("Connected to " + addr)
 	_ = conn.SetDeadline(time.Now().Add(2 * mailTimeout))
 	c, err := smtp.NewClient(conn, s.Host)
 	if err != nil {
 		conn.Close()
-		return fmt.Errorf("mail server greeting: %w", err)
+		return nil, fmt.Errorf("mail server greeting: %w", err)
 	}
-	defer c.Close()
+	fail := func(err error) (*smtp.Client, error) {
+		c.Close()
+		return nil, err
+	}
 
 	if err := c.Hello(helloName()); err != nil {
-		return fmt.Errorf("EHLO: %w", err)
+		return fail(fmt.Errorf("EHLO: %w", err))
 	}
 	if s.Security == mailSecurityStartTLS {
 		if ok, _ := c.Extension("STARTTLS"); !ok {
-			return errors.New("the mail server does not offer STARTTLS; choose SSL/TLS or check the port")
+			return fail(errors.New("the mail server does not offer STARTTLS; choose SSL/TLS or check the port"))
 		}
 		if err := c.StartTLS(tlsConf); err != nil {
-			return fmt.Errorf("STARTTLS: %w", err)
+			return fail(fmt.Errorf("STARTTLS: %w", err))
 		}
 	}
-	if s.Username != "" {
-		ok, mechs := c.Extension("AUTH")
-		if !ok {
-			return errors.New("the mail server does not accept a login on this connection")
+	if st, ok := c.TLSConnectionState(); ok {
+		cert := "certificate checked"
+		if s.SkipVerify {
+			cert = "certificate NOT checked (self-signed allowed)"
 		}
-		var auth smtp.Auth
-		switch upper := " " + strings.ToUpper(mechs) + " "; {
-		case strings.Contains(upper, " PLAIN "):
-			auth = smtp.PlainAuth("", s.Username, s.Password, s.Host)
-		case strings.Contains(upper, " LOGIN "):
-			auth = &loginAuth{username: s.Username, password: s.Password, host: s.Host}
-		default:
-			return fmt.Errorf("the mail server offers no supported login method (%s)", mechs)
-		}
-		if err := c.Auth(auth); err != nil {
-			return fmt.Errorf("login: %w", err)
-		}
+		report(fmt.Sprintf("Encrypted with %s, %s", tls.VersionName(st.Version), cert))
+	} else {
+		report("Not encrypted")
 	}
-	from, _ := mail.ParseAddress(s.From) // checked by validate
+	if s.Username == "" {
+		report("No login (no user name entered)")
+		return c, nil
+	}
+	ok, mechs := c.Extension("AUTH")
+	if !ok {
+		return fail(errors.New("the mail server does not accept a login on this connection"))
+	}
+	var auth smtp.Auth
+	mech := ""
+	switch upper := " " + strings.ToUpper(mechs) + " "; {
+	case strings.Contains(upper, " PLAIN "):
+		auth, mech = smtp.PlainAuth("", s.Username, s.Password, s.Host), "PLAIN"
+	case strings.Contains(upper, " LOGIN "):
+		auth, mech = &loginAuth{username: s.Username, password: s.Password, host: s.Host}, "LOGIN"
+	default:
+		return fail(fmt.Errorf("the mail server offers no supported login method (%s)", mechs))
+	}
+	if err := c.Auth(auth); err != nil {
+		return fail(fmt.Errorf("login: %w", err))
+	}
+	report(fmt.Sprintf("Logged in as %s (%s)", s.Username, mech))
+	return c, nil
+}
+
+// checkEnvelope announces the sender and the recipients.
+func checkEnvelope(c *smtp.Client, from *mail.Address, to []string) error {
 	if err := c.Mail(from.Address); err != nil {
-		return fmt.Errorf("sender refused: %w", err)
+		return fmt.Errorf("sender %s refused: %w", from.Address, err)
 	}
 	for _, rcpt := range to {
 		if err := c.Rcpt(rcpt); err != nil {
 			return fmt.Errorf("recipient %s refused: %w", rcpt, err)
 		}
+	}
+	return nil
+}
+
+// sendMail delivers one plain-text message to every recipient.
+func sendMail(s mailServer, to []string, subject, body string, now time.Time) error {
+	if err := s.validate(to); err != nil {
+		return err
+	}
+	c, err := openMailSession(s, func(string) {})
+	if err != nil {
+		return err
+	}
+	defer c.Close()
+	from, _ := mail.ParseAddress(s.From) // checked by validate
+	if err := checkEnvelope(c, from, to); err != nil {
+		return err
 	}
 	w, err := c.Data()
 	if err != nil {
@@ -162,6 +207,35 @@ func sendMail(s mailServer, to []string, subject, body string, now time.Time) er
 		return fmt.Errorf("message refused: %w", err)
 	}
 	return c.Quit()
+}
+
+// testMailConnection runs everything sendMail does except sending: connect,
+// encrypt, log in and have the sender and recipients accepted, then cancel.
+// It returns the steps that succeeded, also when a later step fails.
+func testMailConnection(s mailServer, to []string) ([]string, error) {
+	var steps []string
+	report := func(step string) { steps = append(steps, step) }
+	if err := s.validateServer(); err != nil {
+		return steps, err
+	}
+	c, err := openMailSession(s, report)
+	if err != nil {
+		return steps, err
+	}
+	defer c.Close()
+	if len(to) > 0 {
+		from, _ := mail.ParseAddress(s.From) // checked by validateServer
+		if err := checkEnvelope(c, from, to); err != nil {
+			return steps, err
+		}
+		report(fmt.Sprintf("Sender %s and %d recipient(s) accepted", from.Address, len(to)))
+		if err := c.Reset(); err != nil {
+			return steps, fmt.Errorf("RSET: %w", err)
+		}
+	}
+	_ = c.Quit()
+	report("No e-mail was sent")
+	return steps, nil
 }
 
 func helloName() string {

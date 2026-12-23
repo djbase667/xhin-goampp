@@ -529,6 +529,7 @@ var BeforeShow func() bool
 // process) and quits. Services stop first so the new process can bind
 // their ports.
 func RestartApp(start func() error) {
+	core.SetRestarting()
 	core.SetStatus("Restarting...")
 	go func() {
 		core.StopAllServices()

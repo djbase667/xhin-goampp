@@ -59,6 +59,12 @@ type UpdateCheck struct {
 
 	LastRun    string `json:"last_run,omitempty"`
 	LastResult string `json:"last_result,omitempty"`
+
+	// AppDaily checks every day for a new Xhin GoAmpp (nil means on).
+	AppDaily     *bool  `json:"app_daily,omitempty"`
+	AppLastCheck string `json:"app_last_check,omitempty"`
+	// AppNotified is the newest version already announced by e-mail.
+	AppNotified string `json:"app_notified,omitempty"`
 }
 
 // Notifications sends e-mail through the user's own mail server.
