@@ -45,16 +45,22 @@ func TestCreateTaskInteractive(t *testing.T) {
 	}
 	go func() {
 		// Wait for the credential prompt, screenshot it, type the password.
-		ps := `Start-Sleep 8
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+		ps := "Start-Sleep 8\n" + `Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
 $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
 $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
 [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size)
 $bmp.Save($env:XHIN_SHOT)
-$w = New-Object -ComObject WScript.Shell
-[void]$w.AppActivate('Windows PowerShell credential request')
-Start-Sleep 1
-$w.SendKeys($env:XHIN_TEST_TASK_PASS + '{ENTER}')`
+$A = [System.Windows.Automation.AutomationElement]
+$wins = $A::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)
+foreach ($w in $wins) { 'window: ' + $w.Current.Name + ' [' + $w.Current.ClassName + ']' }
+$cond = New-Object System.Windows.Automation.PropertyCondition($A::IsPasswordProperty, $true)
+$pw = $null
+foreach ($w in $wins) { if (-not $pw) { $pw = $w.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond); if ($pw) { 'dialog: ' + $w.Current.Name } } }
+if (-not $pw) { 'no password field found'; exit }
+$pw.SetFocus()
+Start-Sleep -Milliseconds 500
+[System.Windows.Forms.SendKeys]::SendWait($env:XHIN_TEST_TASK_PASS + '{ENTER}')
+'password typed'`
 		c := exec.Command("powershell.exe", "-NoProfile", "-Command", ps)
 		c.Env = append(os.Environ(), "XHIN_SHOT="+filepath.Join(os.Getenv("RUNNER_TEMP"), "credential-prompt.png"))
 		out, err := c.CombinedOutput()
