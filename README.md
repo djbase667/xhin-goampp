@@ -26,6 +26,7 @@ A native desktop web-stack control panel written in Go. On Windows, GoAMPP ships
 - **Self-update** — Update now on the Updates page; an installed copy runs the new setup after a Windows UAC prompt, so the version in *Installed apps* is updated too; a portable copy swaps its exe
 - **Daily check for a new Xhin GoAmpp** — on by default (Updates page); one e-mail per new version
 - **Automatic update check** — weekly on Thursday at 22:00 by default (daily or weekly, any time): looks for new versions of every installed package and of Xhin GoAmpp
+- **Clean MariaDB shutdown** — MySQL/MariaDB is stopped the way its Windows service does it, so no crash recovery at the next start
 - **E-mail notifications** — through your own mail server (STARTTLS or SSL/TLS, Microsoft 365 included); choose what to receive: updates found, self-update done, MySQL backup failed or succeeded, schedule start/stop. The password is encrypted with Windows DPAPI
 - **Runs without signing in** — started by Task Scheduler (`xhingoampp.exe --background`, or automatically when there is no desktop) it manages the services and schedules without a window; opening the window asks to take over and quitting hands back. Everything is logged to `logs\xhingoampp.log`
 - **Fyne GUI** — compact list layout, light/dark theme that follows Windows, live activity log, per-package install progress
@@ -87,7 +88,9 @@ A portable `goampp-vX.Y.Z-windows-amd64.zip` is published next to the installer.
 
 ## Run without signing in (Windows server)
 
-Xhin GoAmpp can manage the stack on a server where nobody is signed in:
+Xhin GoAmpp can manage the stack on a server where nobody is signed in. The easiest way is the **Startup** page → *Without signing in* → **Create startup task…**: choose the task folder (for example `Portal_2027`), the name and the account. Windows asks for administrator confirmation (UAC) and then for the account's password in its own window; Xhin GoAmpp never sees the password. The same card shows the task, and replaces or removes it.
+
+By hand it is a Task Scheduler task:
 
 1. Open **Task Scheduler** → *Create Task…*
 2. *General*: choose the account, tick **Run whether user is logged on or not**.
@@ -95,7 +98,7 @@ Xhin GoAmpp can manage the stack on a server where nobody is signed in:
 4. *Actions*: start `C:\xhingoampp\xhingoampp.exe` with the argument `--background`.
 5. *Settings*: untick *Stop the task if it runs longer than…*.
 
-In the background Xhin GoAmpp starts the services ticked on the Startup page and runs the schedule, MySQL backups, update check and e-mail notifications. It has no window; follow it in `C:\xhingoampp\logs\xhingoampp.log`. Without a desktop it picks background mode by itself, even without `--background`.
+In the background Xhin GoAmpp starts the services ticked on the Startup page and runs the schedule, MySQL backups, update check and e-mail notifications. It has no window; follow it in `C:\xhingoampp\logs\xhingoampp.log`. Without a desktop it picks background mode by itself, even without `--background`. Started while a window is open, it waits and takes over when the window is gone.
 
 **Signing in while it runs in the background:** the window simply takes over, without a question when it is the same user. The tray icon appears and everything carries on with the same settings, schedule and backups (a running backup is finished first). The background copy waits instead of exiting; when you quit the window or sign out, it resumes by itself within seconds. Another user is asked before taking over. Only one Xhin GoAmpp process manages an installation at a time, so services are never stopped by a second copy and backups never run twice.
 
